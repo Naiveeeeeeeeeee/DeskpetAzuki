@@ -1,0 +1,18 @@
+[README.md](https://github.com/user-attachments/files/35602955/README.md)
+# 小豆泥桌宠
+
+小豆泥是一个会跟随键鼠、自动做日常动作的桌面猫。支持四种猫、换班、全屏自动隐藏和 11 款饮品。单击杯子补满，双击更换饮品。喝饮品时液位逐渐下降。
+
+## 使用与构建
+
+| 平台 | 发行包 | 源码与构建 |
+| --- | --- | --- |
+| Windows | 小豆泥_Windows.zip | Windows源码，WPF / .NET Framework。在 Windows 中运行 Windows源码/build.ps1。 |
+| macOS Apple Silicon | 小豆泥_Mac_M系列.zip | 跨平台源码，.NET 8 / Avalonia / SkiaSharp。在 Apple Silicon Mac 中运行 跨平台源码/build.sh osx-arm64。 |
+| Linux x64 | 小豆泥_Linux_x64.zip | 跨平台源码，.NET 8 / Avalonia / SkiaSharp。在 Linux 中运行 跨平台源码/build.sh linux-x64。 |
+
+Mac 的全局键鼠联动需要在系统设置中为小豆泥授权「输入监控」。Linux 需要 X11 才能使用全局键鼠联动。更多说明见[跨平台 README](跨平台源码/README.md)。
+
+## 第三方素材与依赖
+
+依赖、字体、声音与饮品标识的来源和随附许可见[依赖及素材来源](跨平台源码/Licenses/SOURCES.md)、[音频来源](Windows源码/audio-source.txt)和[饮品来源](Windows源码/drinks/SOURCES.txt)。Clack 黑猫图层来自 Clack Clack 0.2.32，生成工具位于 Windows源码/clack。正常构建使用已随附的图层。公开发布前请核对角色图层、声音和品牌标识各自的再分发许可。

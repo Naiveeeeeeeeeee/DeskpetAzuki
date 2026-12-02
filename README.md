@@ -28,3 +28,9 @@ v1.1.5 三端发行包已构建，GitHub 完整发行草稿待上传 Mac 与 Lin
 三色豆泥的跑步机动作现在从慢跑逐步提速，冲刺后减速下机，再喘气擦汗。四足使用各自的落脚和摆动时机，侧面躯干随步幅伸缩。自动更新默认开启，启动后约 20 秒检查；短暂断线会重试，大包支持断点续传，下载完成后正常退出自动安装。
 
 [下载 Windows x64](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.6-windows)。Mac Apple Silicon 和 Linux x64 已构建，GitHub 附件上传待完成。
+
+## v1.1.7 跑步机猫后腿修正
+
+重画三色豆泥的后腿和后爪。大腿顺着臀部连入躯干，抬脚时膝盖与跗关节收拢，落脚是带趾线的圆爪。保持跑步机的提速、冲刺、减速、下机和擦汗。
+
+[Windows x64 发行页](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.7-windows)。

@@ -34,3 +34,9 @@ v1.1.5 三端发行包已构建，GitHub 完整发行草稿待上传 Mac 与 Lin
 重画三色豆泥的后腿和后爪。大腿顺着臀部连入躯干，抬脚时膝盖与跗关节收拢，落脚是带趾线的圆爪。保持跑步机的提速、冲刺、减速、下机和擦汗。
 
 [Windows x64 发行页](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.7-windows)。
+
+## v1.1.8 跑步机前后腿与擦汗
+
+跑步机前后腿共用同一套圆爪宽度、毛色渐变和轮廓。后腿保留自己的关节曲线。下机后抬爪贴额头停一下，横向慢擦，再松爪喘气。
+
+[Windows x64 发行页](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.8-windows)。

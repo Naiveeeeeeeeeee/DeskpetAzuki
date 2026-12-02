@@ -40,3 +40,13 @@ v1.1.5 三端发行包已构建，GitHub 完整发行草稿待上传 Mac 与 Lin
 跑步机前后腿共用同一套圆爪宽度、毛色渐变和轮廓。后腿保留自己的关节曲线。下机后抬爪贴额头停一下，横向慢擦，再松爪喘气。
 
 [Windows x64 发行页](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.8-windows)。
+
+## v1.1.9
+
+右键小豆泥或托盘图标，打开「日常动作」，可选择「举铁」「钻被窝睡觉」「戴眼镜用电脑」。三个动作支持暹罗、黑色和橘白三种豆泥造型。
+
+举铁时，豆泥蹲下握住杠铃，连续举放两次。双爪遮住握点，前腿从胸侧连到爪尖。睡觉时被面随呼吸起伏；工作时豆泥推好圆眼镜，再用双爪敲笔记本。
+
+附件分别适用于 Windows x64、Apple Silicon Mac 和 Linux x64。Windows 已实机验证，Mac 与 Linux 已交叉构建并校验归档。
+
+[下载 v1.1.9](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.9)

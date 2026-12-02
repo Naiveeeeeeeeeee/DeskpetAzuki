@@ -16,3 +16,9 @@ Mac 的全局键鼠联动需要在系统设置中为小豆泥授权「输入监�
 ## 第三方素材与依赖
 
 依赖、字体、声音与饮品标识的来源和随附许可见[依赖及素材来源](跨平台源码/Licenses/SOURCES.md)、[音频来源](Windows源码/audio-source.txt)和[饮品来源](Windows源码/drinks/SOURCES.txt)。Clack 黑猫图层来自 Clack Clack 0.2.32，生成工具位于 Windows源码/clack。正常构建使用已随附的图层。公开发布前请核对角色图层、声音和品牌标识各自的再分发许可。
+
+## v1.1.5
+
+Nobeko 的圆眼眶保留弯弯的笑眼。三色豆泥新增一起躺躺、梳毛、拨纸团，可从「饲主与伙伴」菜单播放，也会加入随机日常。
+
+[下载 Windows、macOS Apple Silicon 和 Linux x64](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.5)。

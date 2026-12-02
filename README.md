@@ -22,3 +22,9 @@ Mac 的全局键鼠联动需要在系统设置中为小豆泥授权「输入监�
 Nobeko 的圆眼眶保留弯弯的笑眼。三色豆泥新增一起躺躺、梳毛、拨纸团，可从「饲主与伙伴」菜单播放，也会加入随机日常。
 
 [下载 Windows、macOS Apple Silicon 和 Linux x64](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.5)。
+
+## v1.1.6
+
+三色豆泥的跑步机动作现在从慢跑逐步提速，冲刺后减速下机，再喘气擦汗。四足使用各自的落脚和摆动时机，侧面躯干随步幅伸缩。自动更新默认开启，启动后约 20 秒检查；短暂断线会重试，下载完成后正常退出自动安装。
+
+[查看三端发行包](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.6)。

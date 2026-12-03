@@ -1,0 +1,41 @@
+name: Linux release regression
+run-name: Linux ${{ inputs.tag }} ${{ inputs.sha256 }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
+      sha256:
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Run the exact release ZIP in an isolated X11 desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          id=$(gh api "repos/$GH_REPO/releases?per_page=100" | jq -er --arg tag "$TAG" '.[] | select(.tag_name==$tag) | .assets[] | select(.name=="Douni-linux-x64.zip") | .id')
+          gh api "repos/$GH_REPO/releases/assets/$id" -H 'Accept: application/octet-stream' > Douni-linux-x64.zip
+      - name: Verify download and launch without repository credentials
+        env:
+          SHA: ${{ inputs.sha256 }}
+        run: |
+          set -eu
+          echo "$SHA  Douni-linux-x64.zip" | sha256sum -c -
+          unzip -q Douni-linux-x64.zip
+          cd Douni-linux-x64
+          test -x Douni
+          mkdir -p "$RUNNER_TEMP/report"
+          timeout 90 xvfb-run -a ./Douni --smoke "$RUNNER_TEMP/report"
+          grep PASS "$RUNNER_TEMP/report/desktop.txt"
+          ./Douni --verify "$RUNNER_TEMP/report"
+          grep PASS "$RUNNER_TEMP/report/result.txt"

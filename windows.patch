@@ -1,3 +1,19 @@
+--- a/Windows源码/Verification.cs
++++ b/Windows源码/Verification.cs
+@@ -514,7 +514,12 @@
+                 Check(scene.ActionNow==action,"manual action remains visible during mouse input: "+breed+" / "+action);
+             }
+             Check(Data(Render(scene)).Length>1000,"manual action renders: "+breed+" / "+action);
+-            scene.Advance(17.9);Check(scene.ActionNow==action,"extended action still playing: "+action);
++            if(action==Pastime.NobekoPhoto){
++                scene.Advance(16.3);Check(scene.ActionNow==action,"single photo finishes its exit");
++                scene.Advance(16.5);Check(scene.ActionNow==Pastime.None,"photo must not repeat");
++            }else{
++                scene.Advance(17.9);Check(scene.ActionNow==action,"extended action still playing: "+action);
++            }
+             scene.Advance(30);Check(scene.ActionNow==Pastime.None,"manual action finishes: "+action);
+             scene.Now=31;scene.ActivateKey(65,"A",true);Check(scene.Hit!=null,"keyboard resumes after manual action");
+             checkedActions++;
 --- a/Windows源码/App.cs
 +++ b/Windows源码/App.cs
 @@ -391,9 +391,9 @@

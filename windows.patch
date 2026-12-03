@@ -1,0 +1,67 @@
+--- a/Windows源码/App.cs
++++ b/Windows源码/App.cs
+@@ -391,9 +391,9 @@
+     private static readonly Gdi.Font Symbols=new Gdi.Font("Segoe MDL2 Assets",9f);
+     internal static readonly Gdi.Bitmap Portrait=LoadPortrait();
+     private static Gdi.Bitmap LoadPortrait(){
+-        using(var s=typeof(Pet).Assembly.GetManifestResourceStream("cat.ico")){
++        using(var s=typeof(Pet).Assembly.GetManifestResourceStream("portrait.png")){
+             if(s==null)return null;
+-            using(var icon=new Gdi.Icon(s,64,64))return icon.ToBitmap();
++            using(var image=new Gdi.Bitmap(s))return new Gdi.Bitmap(image);
+         }
+     }
+     internal static void Apply(Forms.ToolStripDropDown strip){
+@@ -512,8 +512,8 @@
+         FontFamily=new FontFamily("Microsoft YaHei UI");FontSize=14;
+         var root=new DockPanel{Margin=new Thickness(22,18,22,14)};Content=root;
+         var header=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(3,0,0,16)};
+-        using(var stream=typeof(Settings).Assembly.GetManifestResourceStream("cat.ico"))if(stream!=null){
+-            var icon=new System.Windows.Media.Imaging.IconBitmapDecoder(stream,System.Windows.Media.Imaging.BitmapCreateOptions.None,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
++        using(var stream=typeof(Settings).Assembly.GetManifestResourceStream("portrait.png"))if(stream!=null){
++            var icon=new System.Windows.Media.Imaging.PngBitmapDecoder(stream,System.Windows.Media.Imaging.BitmapCreateOptions.None,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+             header.Children.Add(new Image{Source=icon.Frames[icon.Frames.Count-1],Width=42,Height=42,Margin=new Thickness(0,0,12,0)});
+         }
+         var names=new StackPanel();var breed=new TextBlock{Text=Pet.Breeds[p.Breed],Foreground=Accent,FontSize=12};
+--- a/Windows源码/UiCheck.cs
++++ b/Windows源码/UiCheck.cs
+@@ -47,7 +47,13 @@
+                 var p=new Preferences();string path=Path.Combine(folder,"ui-test-preferences.xml");
+                 using(var pet=new Pet(p,path)) {
+                     Assert(!pet.IsVisible && !pet.Listening && Count()==0,"tray-only startup");
++                    Assert(MenuSkin.Portrait!=null && MenuSkin.Portrait.Width>=64,"embedded menu portrait");
+                     var menu=pet.BuildMenu();
++                    for(int pass=0;pass<3;pass++){
++                        menu.Show(new System.Drawing.Point(25,25));System.Windows.Forms.Application.DoEvents();
++                        Assert(menu.Visible && menu.Items.Count>5,"repeated right-click menu");
++                        menu.Close();
++                    }
+                     menu.Show(new System.Drawing.Point(25,25));
+                     System.Windows.Forms.Application.DoEvents();
+                     Assert(menu.Visible && menu.Items[0].Text.Contains(Pet.Breeds[0]),"visible menu with current cat");
+--- a/Windows源码/build.ps1
++++ b/Windows源码/build.ps1
+@@ -14,7 +14,8 @@
+ }
+ $updates = Join-Path (Split-Path $PSScriptRoot) '自动更新'
+ $installer = Join-Path $updates 'install.ps1'
+-$common = @("/resource:$installer,douni-install.ps1",'/nologo','/target:winexe','/optimize+','/codepage:65001','/resource:greeting.wav,handover.wav','/resource:clack\black.png,clack-black.png','/resource:drinks\heytea.png,heytea.png','/resource:drinks\alittle.png,alittle.png') + $refs
++$portrait = Join-Path (Split-Path $PSScriptRoot) '跨平台源码\Assets\icon.png'
++$common = @("/resource:$portrait,portrait.png","/resource:$installer,douni-install.ps1",'/nologo','/target:winexe','/optimize+','/codepage:65001','/resource:greeting.wav,handover.wav','/resource:clack\black.png,clack-black.png','/resource:drinks\heytea.png,heytea.png','/resource:drinks\alittle.png,alittle.png') + $refs
+ $files = @((Join-Path $updates 'ReleaseUpdater.cs'),'Drinks.cs','DrinkCheck.cs','Fullscreen.cs','App.cs','Scene.cs','Motion.cs','Rig.cs','Curiosity.cs','EverydayScenes.cs','ToyBox.cs','StickerPoses.cs','Story.cs','DeskLife.cs','Engine.cs','Verification.cs','UiCheck.cs')
+ & (Join-Path $framework 'csc.exe') @common "/out:$build" @files
+ if ($LASTEXITCODE) { throw 'Build failed' }
+--- a/自动更新/ReleaseUpdater.cs
++++ b/自动更新/ReleaseUpdater.cs
+@@ -17,7 +17,11 @@
+ 
+ namespace AzukiDesk {
+ internal sealed class ReleaseUpdater {
++#if NET8_0_OR_GREATER
+     internal const string VersionText = "1.1.18";
++#else
++    internal const string VersionText = "1.1.19";
++#endif
+     internal const string Repository = "Naiveeeeeeeeeee/DeskpetAzuki";
+     internal const string ReleasePage = "https://github.com/" + Repository + "/releases";
+     private const string ApiPath = "https://api.github.com/repos/" + Repository + "/releases";

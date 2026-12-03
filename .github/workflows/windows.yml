@@ -1,0 +1,47 @@
+name: Windows release regression
+on:
+  push:
+    branches: ['verify-windows-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and exercise the packaged executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Expand-Archive -LiteralPath '源码.zip' -DestinationPath work
+          git apply --ignore-whitespace --directory=work/源码 windows.patch
+          if($LASTEXITCODE){throw "Patch failed"}
+          cd work/源码/Windows源码
+          ./build.ps1
+          $exe=(Resolve-Path '发布/小豆泥.exe').Path
+          $v=[Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString(3)
+          mkdir package,report | Out-Null
+          Copy-Item $exe package
+          Copy-Item '../跨平台源码/Licenses/drink-brand-assets.txt' 'package/饮品素材来源.txt'
+          Set-Content -Encoding ascii package/douni-release.version $v
+          Compress-Archive -Path package/* -DestinationPath "$env:GITHUB_WORKSPACE/Douni-windows-x64.zip"
+          Expand-Archive "$env:GITHUB_WORKSPACE/Douni-windows-x64.zip" unpacked
+          $dir=(Resolve-Path report).Path
+          $app=(Resolve-Path 'unpacked/小豆泥.exe').Path
+          $r=Start-Process $app -ArgumentList @('--verify-ui',('"' + $dir + '"')) -Wait -PassThru
+          Get-Content report/ui-check.txt
+          if($r.ExitCode){throw 'Windows menu regression failed'}
+          (Get-FileHash "$env:GITHUB_WORKSPACE/Douni-windows-x64.zip").Hash | Set-Content report/package.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-report
+          path: work/源码/Windows源码/report/
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-tested
+          path: Douni-windows-x64.zip
+          retention-days: 3

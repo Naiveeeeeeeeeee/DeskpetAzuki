@@ -16,7 +16,16 @@
              checkedActions++;
 --- a/Windows源码/App.cs
 +++ b/Windows源码/App.cs
-@@ -391,9 +391,9 @@
+@@ -223,6 +223,8 @@
+     private void ScalePet() {
+         // Clack's canvas uses 0.84 logical pixels per source unit. Our artwork uses 0.54.
+         double factor=Pref.Scale/100.0*(.84/.54);
++        // Keep the aspect ratio when a small display limits the native window size.
++        factor=Math.Min(factor,Math.Min(SystemParameters.VirtualScreenWidth/Scene.W,SystemParameters.VirtualScreenHeight/Scene.H));
+         double oldW=Width,oldH=Height;
+         Width=Scene.W*factor;Height=Scene.H*factor;
+         if(placed && IsVisible && !double.IsNaN(oldW)) {
+@@ -391,9 +393,9 @@
      private static readonly Gdi.Font Symbols=new Gdi.Font("Segoe MDL2 Assets",9f);
      internal static readonly Gdi.Bitmap Portrait=LoadPortrait();
      private static Gdi.Bitmap LoadPortrait(){
@@ -28,7 +37,7 @@
          }
      }
      internal static void Apply(Forms.ToolStripDropDown strip){
-@@ -512,8 +512,8 @@
+@@ -512,8 +514,8 @@
          FontFamily=new FontFamily("Microsoft YaHei UI");FontSize=14;
          var root=new DockPanel{Margin=new Thickness(22,18,22,14)};Content=root;
          var header=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(3,0,0,16)};
@@ -55,6 +64,15 @@
                      menu.Show(new System.Drawing.Point(25,25));
                      System.Windows.Forms.Application.DoEvents();
                      Assert(menu.Visible && menu.Items[0].Text.Contains(Pet.Breeds[0]),"visible menu with current cat");
+@@ -171,6 +177,8 @@
+                     p.Scale=Preferences.MaxScale;pet.Apply();
+                     double expectedSmall=Scene.W*(.84/.54)*Preferences.MinScale/100;
+                     double expectedLarge=Scene.W*(.84/.54)*Preferences.MaxScale/100;
++                    expectedLarge=Math.Min(expectedLarge,Math.Min(SystemParameters.VirtualScreenWidth,SystemParameters.VirtualScreenHeight*Scene.W/Scene.H));
++                    Assert(Math.Abs(pet.Width*Scene.H/Scene.W-pet.Height)<=2,"preserve aspect ratio on small desktops");
+                     Assert(Math.Abs(small-expectedSmall)<=1 && Math.Abs(pet.Width-expectedLarge)<=1,"full size range "+small+" / "+pet.Width);
+                     Assert(Preferences.Load(path).Scale==Preferences.MaxScale,"size persistence");
+                     pet.Conceal();Assert(!pet.IsVisible && !pet.Listening && Count()==0,"conceal unregisters both devices");
 --- a/Windows源码/build.ps1
 +++ b/Windows源码/build.ps1
 @@ -14,7 +14,8 @@

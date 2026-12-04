@@ -1,23 +1,114 @@
-"""Publish verified GitHub release files to the owner's public Gitee download mirror."""
+"""Publish signed DeskpetAzuki releases to Gitee and reclaim old release storage."""
+
+import argparse
 import base64
+import binascii
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
-import sys
 import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from pathlib import Path
+import zipfile
 
-API = "https://gitee.com/api/v5"
-PROJECT = "DeskpetAzuki"
-FILES = {"Windows": "Douni-windows-x64.zip", "Mac": "Douni-macos-arm64.zip", "Linux": "Douni-linux-x64.zip"}
-MANIFEST = "Douni-update.txt"
-KEY = Path(__file__).with_name("douni-release-public.pem")
+REPO = 'Naiveeeeeeeeee/deskpetazuki'
+GITHUB_REPO = 'Naiveeeeeeeeeee/DeskpetAzuki'
+KEY = Path.home() / 'Library/Application Support/AzukiDesk/Signing/release-key'
+PUBLIC = Path(__file__).with_name('release-public.pem')
+if not PUBLIC.is_file():
+    PUBLIC = PUBLIC.with_name('douni-release-public.pem')
+NAMES = {
+    'Windows': 'Douni-windows-x64.zip',
+    'Mac': 'Douni-macos-arm64.zip',
+    'Linux': 'Douni-linux-x64.zip',
+}
+LOCAL = {
+    'Windows': '小豆泥_Windows.zip',
+    'Mac': '小豆泥_Mac_M系列.zip',
+    'Linux': '小豆泥_Linux_x64.zip',
+}
+MANIFEST = 'Douni-update.txt'
+MARK = 'Douni mirror v1'
+STAGING = 'Douni staging v1'
+LIMIT = 1_000_000_000
+FILE_LIMIT = 100_000_000
+
+
+def number(tag):
+    if not re.fullmatch(r'v?[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}', tag):
+        raise ValueError('无效版本号')
+    return tuple(map(int, tag.removeprefix('v').split('.')))
+
+
+def sign(version, files):
+    lines = [MARK]
+    for platform, name in NAMES.items():
+        data = files[name]
+        message = f'Douni1 {version} {platform} {len(data)} {hashlib.sha256(data).hexdigest()}'
+        signature = subprocess.check_output([KEY, 'sign'], input=message.encode())
+        lines.append(message + ' ' + base64.b64encode(signature).decode())
+    return '\n'.join(lines) + '\n'
+
+
+def records(body, version):
+    lines = (body or '').splitlines()
+    if len(lines) != 4 or lines[0] != MARK:
+        return {}
+    found = {}
+    for line in lines[1:]:
+        fields = line.split(' ')
+        if len(fields) != 6:
+            return {}
+        marker, signed_version, platform, size, digest, signature = fields
+        if (marker != 'Douni1' or signed_version != version or platform not in NAMES
+                or NAMES[platform] in found or not re.fullmatch(r'[1-9][0-9]{0,8}', size)
+                or not re.fullmatch(r'[a-f0-9]{64}', digest)):
+            return {}
+        try:
+            decoded = base64.b64decode(signature, validate=True)
+        except binascii.Error:
+            return {}
+        with tempfile.NamedTemporaryFile() as proof:
+            proof.write(decoded)
+            proof.flush()
+            checked = subprocess.run(
+                ['openssl', 'dgst', '-sha256', '-verify', PUBLIC, '-signature', proof.name],
+                input=' '.join(fields[:-1]).encode(), capture_output=True,
+            )
+        if checked.returncode:
+            return {}
+        found[NAMES[platform]] = (int(size), digest)
+    return found
+
+
+def load_files(directory, version, published):
+    files = {}
+    for platform, name in NAMES.items():
+        local = directory / LOCAL[platform]
+        path = local if not published and local.exists() else directory / name
+        if published and path.stat().st_size > FILE_LIMIT:
+            raise ValueError(f'{name} 超出 Gitee 单附件 100 MB 限制')
+        with zipfile.ZipFile(path) as archive:
+            stamps = [item for item in archive.namelist() if item.split('/')[-1] == 'douni-release.version']
+            if len(stamps) != 1 or archive.read(stamps[0]).decode().strip() != version:
+                raise ValueError(f'{name} 内的版本号与 {version} 不一致')
+        files[name] = path.read_bytes()
+    signed = directory / MANIFEST
+    if published:
+        manifest = signed.read_bytes()
+    else:
+        manifest = sign(version, files).encode()
+    expected = {name: (len(data), hashlib.sha256(data).hexdigest()) for name, data in files.items()}
+    if records(manifest.decode(), version) != expected:
+        raise ValueError('三端安装包与发行签名不匹配')
+    if not published:
+        signed.write_bytes(manifest)
+    return files, manifest
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -25,117 +116,229 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(path, *, token=None, method="GET", fields=None, upload=None):
-    headers = {"Accept": "application/json"}
-    data = None
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    if upload:
-        name, content = upload
-        boundary = uuid.uuid4().hex
-        headers["Content-Type"] = "multipart/form-data; boundary=" + boundary
-        data = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
-                'Content-Type: application/octet-stream\r\n\r\n').encode() + content + f'\r\n--{boundary}--\r\n'.encode()
-    elif fields:
-        data = urllib.parse.urlencode(fields).encode()
-    req = urllib.request.Request(API + path, data=data, headers=headers, method=method)
-    with urllib.request.build_opener(NoRedirect).open(req, timeout=180) as response:
-        return json.load(response)
+class Gitee:
+    def __init__(self, token=None):
+        self.base = 'https://gitee.com/api/v5/repos/' + REPO
+        self.token = token
+        self.opener = urllib.request.build_opener(NoRedirect)
+
+    def request(self, path, method='GET', fields=None, file=None):
+        body = None
+        headers = {}
+        if self.token:
+            headers['Authorization'] = 'Bearer ' + self.token
+        if file:
+            name, data = file
+            boundary = uuid.uuid4().hex
+            headers['Content-Type'] = f'multipart/form-data; boundary={boundary}'
+            part = f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+            body = (part + 'Content-Type: application/octet-stream\r\n\r\n').encode()
+            body += data + f'\r\n--{boundary}--\r\n'.encode()
+        elif fields is not None:
+            body = urllib.parse.urlencode(fields).encode()
+            headers['Content-Type'] = 'application/x-www-form-urlencoded'
+        try:
+            req = urllib.request.Request(self.base + path, data=body, headers=headers, method=method)
+            with self.opener.open(req, timeout=180) as response:
+                raw = response.read()
+        except urllib.error.HTTPError as error:
+            message = error.read(4096).decode(errors='replace')
+            if method == 'POST' and file and re.search(
+                r'容量不足|总容量|空间不足|容量上限|附件容量|quota exceeded|storage limit|storage quota',
+                message, re.I,
+            ):
+                raise OverflowError('Gitee 附件总容量不足') from None
+            raise RuntimeError(f'Gitee {method} {path} 失败（HTTP {error.code}）') from None
+        return json.loads(raw) if raw.strip() else None
+
+    def pages(self, path):
+        for page in range(1, 1001):
+            rows = self.request(f'{path}?page={page}&per_page=100')
+            yield from rows
+            if len(rows) < 100:
+                return
+        raise RuntimeError('Gitee 发行版分页超过限制')
+
+    def inventory(self):
+        total = 0
+        managed = []
+        for release in self.pages('/releases'):
+            path = f'/releases/{release["id"]}/attach_files'
+            items = list(self.pages(path))
+            total += sum(item['size'] for item in items)
+            tag = release['tag_name']
+            if not re.fullmatch(r'v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}', tag):
+                continue
+            signed = records(release.get('body'), tag[1:])
+            own = {item['name']: item for item in items
+                   if item['name'] in signed and item['size'] == signed[item['name']][0]}
+            if own:
+                for name, item in own.items():
+                    own[name] = dict(item, signed_digest=signed[name][1])
+                managed.append((number(tag), path, own, set(own) == set(NAMES.values())))
+        return total, managed
 
 
-def verify(tag, directory):
-    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
-        raise ValueError("需要三端完整发行版的版本标签")
-    manifest = (directory / MANIFEST).read_bytes()
-    lines = manifest.decode().splitlines()
-    if not lines or lines[0] != "Douni mirror v1":
-        raise ValueError("发行清单格式错误")
-    files = {}
-    for line in lines[1:]:
-        message, signature = line.rsplit(" ", 1)
-        fmt, version, platform, size, digest = message.split(" ")
-        if fmt != "Douni1" or "v" + version != tag or platform not in FILES or FILES[platform] in files:
-            raise ValueError("清单版本或平台错误")
-        with tempfile.NamedTemporaryFile() as sig:
-            sig.write(base64.b64decode(signature, validate=True))
-            sig.flush()
-            subprocess.run(["openssl", "dgst", "-sha256", "-verify", str(KEY), "-signature", sig.name],
-                           input=message.encode(), check=True)
-        name = FILES[platform]
-        data = (directory / name).read_bytes()
-        if len(data) != int(size) or hashlib.sha256(data).hexdigest() != digest:
-            raise ValueError(f"{name} 与已签名的清单不符")
-        files[name] = data
-    if set(files) != set(FILES.values()):
-        raise ValueError("缺少平台安装包")
-    files[MANIFEST] = manifest
-    return files
+def rotation(managed, incoming):
+    keep = max((v for v, _, _, complete in managed if complete and v < incoming), default=None)
+    for version, path, files, _ in sorted(managed):
+        if version < incoming and version != keep:
+            yield path, list(files.values())
 
 
-def pages(path, token=None):
-    for index in range(1, 1001):
-        rows = request(f"{path}?page={index}&per_page=100", token=token)
-        yield from rows
-        if len(rows) < 100:
-            return
-    raise RuntimeError("分页未结束")
-
-
-def mirror(tag, files, token):
-    owner = request("/user", token=token)["login"]
-    path = "/repos/" + urllib.parse.quote(owner, safe="") + "/" + PROJECT
+def verify_download(item, digest, size):
+    url = urllib.parse.urlsplit(item['browser_download_url'])
+    if url.scheme != 'https' or url.netloc != 'gitee.com':
+        raise RuntimeError('Gitee 附件地址异常')
     try:
-        repo = request(path, token=token)
-    except urllib.error.HTTPError as exc:
-        if exc.code != 404:
-            raise
-        raise SystemExit(f"请在 Gitee 账号 {owner} 下创建并公开 {PROJECT}，然后重新运行。") from None
-    if repo.get("private") is not False or repo["owner"]["login"].casefold() != owner.casefold():
-        raise RuntimeError("同名仓库的归属或公开状态不符")
-    path = "/repos/" + "/".join(urllib.parse.quote(s, safe="") for s in repo["full_name"].split("/"))
-    public = request(path)
-    if public["id"] != repo["id"] or public.get("private") is not False:
-        raise RuntimeError("Gitee 仓库未通过匿名读取")
-    releases = path + "/releases"
-    stage = "Douni staging v1"
-    manifest = files[MANIFEST].decode().strip()
-    release = next((r for r in pages(releases, token) if r["tag_name"] == tag), None)
+        # Use the public asset URL without supplying the publishing token.
+        with urllib.request.urlopen(url.geturl(), timeout=120) as response:
+            host = urllib.parse.urlsplit(response.url).hostname or ''
+            if host == 'github.com' or host.endswith(('.github.com', '.githubusercontent.com')):
+                raise RuntimeError('Gitee 附件重定向到了 GitHub')
+            checksum = hashlib.sha256()
+            count = 0
+            while chunk := response.read(256 * 1024):
+                count += len(chunk)
+                if count > size:
+                    break
+                checksum.update(chunk)
+            if count != size or checksum.hexdigest() != digest:
+                raise RuntimeError(f'{item["name"]} 的匿名下载与原包不一致')
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f'{item["name"]} 的匿名下载失败（HTTP {error.code}）') from None
+
+
+def verify_release(api, tag, files, body):
+    release = api.request('/releases/tags/' + tag)
+    if release['tag_name'] != tag or release.get('prerelease') or release.get('draft'):
+        raise RuntimeError(f'Gitee {tag} 尚未正式发布')
+    if (release.get('body') or '').splitlines() != body.splitlines():
+        raise RuntimeError(f'Gitee {tag} 的发行签名不一致')
+    assets = {item['name']: item for item in release.get('assets', [])}
+    for name, data in files.items():
+        if name not in assets:
+            raise RuntimeError(f'Gitee 发行版缺少 {name}')
+        verify_download(assets[name], hashlib.sha256(data).hexdigest(), len(data))
+        print('匿名下载验证通过', name)
+
+
+def publish(api, version, files, manifest, commit):
+    tag = 'v' + version
+    body = manifest.decode()
+    files = dict(files, **{MANIFEST: manifest})
+    release = next((row for row in api.pages('/releases') if row['tag_name'] == tag), None)
+    if release and not release.get('prerelease'):
+        verify_release(Gitee(), tag, files, body)
+        return
+    if release and release.get('body') != STAGING:
+        raise RuntimeError('同名预发行版不属于自动发布流程')
+    total, managed = api.inventory()
+    old = iter(rotation(managed, number(tag)))
+
+    def prune():
+        nonlocal total
+        batch = next(old, None)
+        if batch is None:
+            raise RuntimeError('Gitee 额度不足，没有可清理的旧安装包，已保留上一完整版本')
+        path, items = batch
+        for item in items:
+            try:
+                verify_download(item, item['signed_digest'], item['size'])
+            except (RuntimeError, urllib.error.URLError, TimeoutError) as error:
+                print('保留未能验证的旧包', item['name'], str(error))
+                continue
+            api.request(f'{path}/{item["id"]}', 'DELETE')
+            total -= item['size']
+            print('已清理旧安装包', path, item['name'])
+
     if release is None:
-        release = request(releases, token=token, method="POST",
-                          fields={"tag_name": tag, "target_commitish": repo["default_branch"],
-                                  "name": "小豆泥 " + tag, "body": stage, "prerelease": "true"})
-    release_path = releases + "/" + str(release["id"])
-    if release["body"].replace("\r", "").strip() not in (stage, manifest):
-        raise RuntimeError("同名发行版已有其他内容")
-    attachments = release_path + "/attach_files"
-    existing = {a["name"] for a in pages(attachments, token)}
+        release = api.request('/releases', 'POST', dict(
+            tag_name=tag, target_commitish=commit, name='小豆泥 ' + tag, body=STAGING, prerelease='true',
+        ))
+    path = f'/releases/{release["id"]}'
+    attachments = path + '/attach_files'
+    current = {item['name']: item for item in api.pages(attachments)}
+    missing = sum(len(data) for name, data in files.items() if name not in current)
+    while total + missing > LIMIT:
+        prune()
+
     for name, data in files.items():
-        if name not in existing:
-            request(attachments, token=token, method="POST", upload=(name, data))
-    published_files = {a["name"]: a for a in pages(attachments)}
-    for name, data in files.items():
-        address = published_files[name]["browser_download_url"]
-        if urllib.parse.urlsplit(address).netloc != "gitee.com" or not address.startswith("https://"):
-            raise ValueError("附件入口不在 Gitee")
-        with urllib.request.urlopen(address, timeout=180) as response:
-            host = (urllib.parse.urlsplit(response.url).hostname or "").lower()
-            if host.endswith((".githubusercontent.com", ".github.com")) or host == "github.com":
-                raise ValueError("附件仍依赖 GitHub")
-            if response.read(len(data) + 1) != data:
-                raise ValueError(f"{name} 匿名下载内容不一致")
-    request(release_path, token=token, method="PATCH",
-            fields={"tag_name": tag, "name": "小豆泥 " + tag, "body": manifest, "prerelease": "false"})
-    live = next(r for r in pages(releases) if r["id"] == release["id"])
-    if live.get("prerelease") or live.get("draft") or live["body"].replace("\r", "").strip() != manifest:
-        raise RuntimeError("公开发行清单未生效")
-    print(repo["html_url"] + "/releases/tag/" + tag)
+        if name not in current:
+            while True:
+                try:
+                    api.request(attachments, 'POST', file=(name, data))
+                    break
+                except OverflowError:
+                    prune()
+        item = next((row for row in api.pages(attachments) if row['name'] == name), None)
+        if item is None or item['size'] != len(data):
+            raise RuntimeError(f'Gitee {tag} 的附件 {name} 大小不匹配')
+        verify_download(item, hashlib.sha256(data).hexdigest(), len(data))
+    api.request(path, 'PATCH', dict(tag_name=tag, body=body, prerelease='false', name='小豆泥 ' + tag))
+    verify_release(Gitee(), tag, files, body)
+    print('已发布', 'https://gitee.com/' + REPO + '/releases/tag/' + tag)
 
 
-if __name__ == "__main__":
-    version_tag, folder = sys.argv[1:]
-    packages = verify(version_tag, Path(folder))
-    if token := os.environ.get("GITEE_TOKEN"):
-        mirror(version_tag, packages, token)
-    else:
-        print("::error::三个发行包均已验签。请在 GitHub 仓库设置中添加 Actions secret GITEE_TOKEN，然后重新运行。")
-        sys.exit(1)
+def sync_tag(version, token):
+    tag_ref = 'refs/tags/v' + version
+    github = 'https://github.com/' + GITHUB_REPO + '.git'
+    gitee = 'https://gitee.com/' + REPO + '.git'
+    with tempfile.TemporaryDirectory(prefix='douni-mirror-') as folder:
+        def git(*args, **kwargs):
+            return subprocess.check_output(
+                ['git', '-c', 'credential.helper=', '-C', folder, *args], text=True, **kwargs,
+            ).strip()
+
+        git('init', '--quiet')
+        source = {}
+        for line in git('ls-remote', github, tag_ref, tag_ref + '^{}').splitlines():
+            sha, ref = line.split()
+            source[ref] = sha
+        expected = source.get(tag_ref)
+        if not expected:
+            raise RuntimeError(f'GitHub 未找到 {tag_ref}')
+        commit = source.get(tag_ref + '^{}', expected)
+        remote = git('ls-remote', '--refs', gitee, tag_ref)
+        if remote and remote.split()[0] != expected:
+            raise RuntimeError(f'Gitee 的 {tag_ref} 指向其他提交')
+        if not remote:
+            git('fetch', '--no-tags', github, f'{tag_ref}:{tag_ref}')
+            if git('rev-parse', tag_ref) != expected:
+                raise RuntimeError(f'同步期间 GitHub 的 {tag_ref} 发生变化')
+            askpass = Path(folder) / 'askpass'
+            askpass.write_text('#!/bin/sh\ncase "$1" in\n *Username*) printf "%s\\n" "$GITEE_USER";;\n *) printf "%s\\n" "$GITEE_TOKEN";;\nesac\n')
+            askpass.chmod(0o700)
+            environment = dict(os.environ, GIT_ASKPASS=str(askpass), GIT_TERMINAL_PROMPT='0',
+                               GITEE_USER=REPO.split('/')[0], GITEE_TOKEN=token, LC_ALL='C')
+            git('-c', 'http.followRedirects=false', 'push', gitee, f'{tag_ref}:{tag_ref}', env=environment)
+            if git('ls-remote', '--refs', gitee, tag_ref).split()[0] != expected:
+                raise RuntimeError(f'Gitee 未同步 {tag_ref}')
+        return commit
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('version')
+    parser.add_argument('directory', type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--mirror', action='store_true', help='同步 GitHub 正式发行包和版本标签')
+    modes.add_argument('--verify-mirror', action='store_true', help='匿名核查 Gitee 正式发行包')
+    args = parser.parse_args()
+    # The existing GitHub Actions entry point passes a v-prefixed release tag.
+    version = args.version.removeprefix('v')
+    number(args.version)
+    mirror = args.mirror or (args.version.startswith('v') and not args.verify_mirror)
+    files, manifest = load_files(args.directory, version, mirror or args.verify_mirror)
+    if args.verify_mirror:
+        verify_release(Gitee(), 'v' + version, dict(files, **{MANIFEST: manifest}), manifest.decode())
+    elif mirror:
+        token = os.environ.get('GITEE_TOKEN')
+        if not token:
+            parser.error('GITEE_TOKEN 未配置，不能写入 Gitee')
+        commit = sync_tag(version, token)
+        publish(Gitee(token), version, files, manifest, commit)
+
+
+if __name__ == '__main__':
+    main()

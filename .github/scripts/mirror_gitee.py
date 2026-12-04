@@ -19,6 +19,7 @@ import zipfile
 REPO = 'Naiveeeeeeeeee/deskpetazuki'
 GITHUB_REPO = 'Naiveeeeeeeeeee/DeskpetAzuki'
 KEY = Path.home() / 'Library/Application Support/AzukiDesk/Signing/release-key'
+DOWNLOAD_KEY = Path.home() / 'Library/Application Support/AzukiDesk/DownloadReleaseSigning/release-key'
 PUBLIC = Path(__file__).with_name('release-public.pem')
 if not PUBLIC.is_file():
     PUBLIC = PUBLIC.with_name('douni-release-public.pem')
@@ -34,6 +35,9 @@ LOCAL = {
 }
 MANIFEST = 'Douni-update.txt'
 MARK = 'Douni mirror v1'
+DOWNLOAD_MARK = 'Douni mirror v2'
+DOWNLOAD_PUBLIC = Path(__file__).with_name('douni-release-download-public.pem')
+GITHUB_SUFFIXES = {'Windows': '-windows', 'Mac': '-macos-download', 'Linux': '-linux'}
 STAGING = 'Douni staging v1'
 LIMIT = 1_000_000_000
 FILE_LIMIT = 100_000_000
@@ -45,27 +49,32 @@ def number(tag):
     return tuple(map(int, tag.removeprefix('v').split('.')))
 
 
-def sign(version, files):
-    lines = [MARK]
+def sign(version, files, download=False):
+    lines = [DOWNLOAD_MARK if download else MARK]
+    key = DOWNLOAD_KEY if download else KEY
+    format_name = 'Douni2' if download else 'Douni1'
     for platform, name in NAMES.items():
         data = files[name]
-        message = f'Douni1 {version} {platform} {len(data)} {hashlib.sha256(data).hexdigest()}'
-        signature = subprocess.check_output([KEY, 'sign'], input=message.encode())
+        message = f'{format_name} {version} {platform} {len(data)} {hashlib.sha256(data).hexdigest()}'
+        signature = subprocess.check_output([key, 'sign'], input=message.encode())
         lines.append(message + ' ' + base64.b64encode(signature).decode())
     return '\n'.join(lines) + '\n'
 
 
 def records(body, version):
     lines = (body or '').splitlines()
-    if len(lines) != 4 or lines[0] != MARK:
+    if len(lines) != 4 or lines[0] not in (MARK, DOWNLOAD_MARK):
         return {}
+    download = lines[0] == DOWNLOAD_MARK
+    key = DOWNLOAD_PUBLIC if download else PUBLIC
+    expected_marker = 'Douni2' if download else 'Douni1'
     found = {}
     for line in lines[1:]:
         fields = line.split(' ')
         if len(fields) != 6:
             return {}
         marker, signed_version, platform, size, digest, signature = fields
-        if (marker != 'Douni1' or signed_version != version or platform not in NAMES
+        if (marker != expected_marker or signed_version != version or platform not in NAMES
                 or NAMES[platform] in found or not re.fullmatch(r'[1-9][0-9]{0,8}', size)
                 or not re.fullmatch(r'[a-f0-9]{64}', digest)):
             return {}
@@ -77,7 +86,7 @@ def records(body, version):
             proof.write(decoded)
             proof.flush()
             checked = subprocess.run(
-                ['openssl', 'dgst', '-sha256', '-verify', PUBLIC, '-signature', proof.name],
+                ['openssl', 'dgst', '-sha256', '-verify', key, '-signature', proof.name],
                 input=' '.join(fields[:-1]).encode(), capture_output=True,
             )
         if checked.returncode:
@@ -86,7 +95,7 @@ def records(body, version):
     return found
 
 
-def load_files(directory, version, published):
+def load_files(directory, version, published, sign_download=False):
     files = {}
     for platform, name in NAMES.items():
         local = directory / LOCAL[platform]
@@ -102,7 +111,7 @@ def load_files(directory, version, published):
     if published:
         manifest = signed.read_bytes()
     else:
-        manifest = sign(version, files).encode()
+        manifest = sign(version, files, download=sign_download).encode()
     expected = {name: (len(data), hashlib.sha256(data).hexdigest()) for name, data in files.items()}
     if records(manifest.decode(), version) != expected:
         raise ValueError('三端安装包与发行签名不匹配')
@@ -235,6 +244,14 @@ def verify_github_release(tag, files):
             raise RuntimeError(f'GitHub {tag} 的正式附件 {name} 尚未完整上传或校验值不符')
 
 
+def verify_split_release(tag, release_files):
+    for platform, name in NAMES.items():
+        assets = {name: release_files[name]}
+        if platform == 'Mac':
+            assets[MANIFEST] = release_files[MANIFEST]
+        verify_github_release(tag + GITHUB_SUFFIXES[platform], assets)
+
+
 def verified_release_record(api, tag, body):
     release = api.request('/releases/tags/' + tag)
     if release['tag_name'] != tag or release.get('prerelease') or release.get('draft'):
@@ -323,8 +340,9 @@ def publish(api, version, files, manifest, commit):
     print('已发布', 'https://gitee.com/' + REPO + '/releases/tag/' + tag)
 
 
-def sync_tag(version, token):
+def sync_tag(version, token, split=False):
     tag_ref = 'refs/tags/v' + version
+    source_ref = tag_ref + (GITHUB_SUFFIXES['Mac'] if split else '')
     github = 'https://github.com/' + GITHUB_REPO + '.git'
     gitee = 'https://gitee.com/' + REPO + '.git'
     with tempfile.TemporaryDirectory(prefix='douni-mirror-') as folder:
@@ -335,18 +353,18 @@ def sync_tag(version, token):
 
         git('init', '--quiet')
         source = {}
-        for line in git('ls-remote', github, tag_ref, tag_ref + '^{}').splitlines():
+        for line in git('ls-remote', github, source_ref, source_ref + '^{}').splitlines():
             sha, ref = line.split()
             source[ref] = sha
-        expected = source.get(tag_ref)
+        expected = source.get(source_ref)
         if not expected:
-            raise RuntimeError(f'GitHub 未找到 {tag_ref}')
-        commit = source.get(tag_ref + '^{}', expected)
+            raise RuntimeError(f'GitHub 未找到 {source_ref}')
+        commit = source.get(source_ref + '^{}', expected)
         remote = git('ls-remote', '--refs', gitee, tag_ref)
         if remote and remote.split()[0] != expected:
             raise RuntimeError(f'Gitee 的 {tag_ref} 指向其他提交')
         fetch_depth = ('--depth=1',) if remote else ()
-        git('fetch', '--no-tags', *fetch_depth, github, f'{tag_ref}:{tag_ref}')
+        git('fetch', '--no-tags', *fetch_depth, github, f'{source_ref}:{tag_ref}')
         if git('rev-parse', tag_ref) != expected:
             raise RuntimeError(f'同步期间 GitHub 的 {tag_ref} 发生变化')
         askpass = Path(folder) / 'askpass'
@@ -371,23 +389,32 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--mirror', action='store_true', help='同步 GitHub 正式发行包和版本标签')
     modes.add_argument('--verify-mirror', action='store_true', help='匿名核查 Gitee 正式发行包')
+    modes.add_argument('--sign-download', action='store_true', help='使用新下载渠道密钥签署三端清单')
+    modes.add_argument('--mirror-split', action='store_true', help='合并三个 GitHub 平台正式发行到 Gitee')
+    modes.add_argument('--verify-split', action='store_true', help='匿名核查由平台标签合并的 Gitee 正式发行')
     args = parser.parse_args()
     # The existing GitHub Actions entry point passes a v-prefixed release tag.
     version = args.version.removeprefix('v')
     number(args.version)
-    mirror = args.mirror or (args.version.startswith('v') and not args.verify_mirror)
-    files, manifest = load_files(args.directory, version, mirror or args.verify_mirror)
+    split = args.mirror_split or args.verify_split
+    mirror = args.mirror or args.mirror_split
+    verify = args.verify_mirror or args.verify_split
+    if not (split or mirror or verify or args.sign_download):
+        mirror = args.version.startswith('v')
+    files, manifest = load_files(args.directory, version, mirror or verify, args.sign_download)
     tag = 'v' + version
-    if args.verify_mirror or mirror:
+    if split and not manifest.decode().startswith(DOWNLOAD_MARK + '\n'):
+        raise RuntimeError('分平台发行缺少新下载渠道签名')
+    if verify or mirror:
         release_files = dict(files, **{MANIFEST: manifest})
-        verify_github_release(tag, release_files)
-    if args.verify_mirror:
+        (verify_split_release if split else verify_github_release)(tag, release_files)
+    if verify:
         verify_release(Gitee(), tag, release_files, manifest.decode())
     elif mirror:
         token = os.environ.get('GITEE_TOKEN')
         if not token:
             parser.error('GITEE_TOKEN 未配置，不能写入 Gitee')
-        commit = sync_tag(version, token)
+        commit = sync_tag(version, token, split)
         publish(Gitee(token), version, files, manifest, commit)
 
 

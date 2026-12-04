@@ -5,8 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '正式版本，例如 v1.1.20'
+        description: '正式版本，例如 v1.1.23'
         required: true
+      source:
+        description: 'GitHub 发行布局'
+        type: choice
+        options: [unified, split]
+        default: unified
       verify_only:
         description: '只验证已经公开的 Gitee 安装包'
         type: boolean
@@ -18,7 +23,7 @@ concurrency:
   queue: max
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !contains(github.event.release.tag_name, '-'))
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && (!contains(github.event.release.tag_name, '-') || endsWith(github.event.release.tag_name, '-macos-download')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -26,22 +31,47 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Download the published GitHub release
+      - name: Download the published GitHub releases
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          MODE: ${{ inputs.source || 'unified' }}
         run: |
+          set -euo pipefail
+          if [[ "$TAG" == *-macos-download ]]; then MODE=split; TAG=${TAG%-macos-download}; fi
           [[ "$TAG" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease             | jq -e '(.isDraft or .isPrerelease) | not' > /dev/null
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/douni"             --pattern 'Douni-*.zip' --pattern 'Douni-update.txt'
+          validate() {
+            gh release view "$1" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not' > /dev/null
+          }
+          asset_dir="$RUNNER_TEMP/douni"
+          if [[ "$MODE" == split ]]; then
+            for suffix in windows linux macos-download; do validate "$TAG-$suffix"; done
+            gh release download "$TAG-windows" --repo "$GITHUB_REPOSITORY" --dir "$asset_dir" --pattern 'Douni-windows-x64.zip'
+            gh release download "$TAG-linux" --repo "$GITHUB_REPOSITORY" --dir "$asset_dir" --pattern 'Douni-linux-x64.zip'
+            gh release download "$TAG-macos-download" --repo "$GITHUB_REPOSITORY" --dir "$asset_dir" --pattern 'Douni-macos-arm64.zip' --pattern 'Douni-update.txt'
+          else
+            validate "$TAG"
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$asset_dir" --pattern 'Douni-*.zip' --pattern 'Douni-update.txt'
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
       - name: Verify the Gitee downloads anonymously
         if: inputs.verify_only
         env:
-          TAG: ${{ inputs.tag }}
-        run: python3 .github/scripts/mirror_gitee.py "${TAG#v}" "$RUNNER_TEMP/douni" --verify-mirror
+          VERSION: ${{ steps.source.outputs.version }}
+          MODE: ${{ steps.source.outputs.mode }}
+        run: |
+          option=--verify-mirror
+          if [[ "$MODE" == split ]]; then option=--verify-split; fi
+          python3 .github/scripts/mirror_gitee.py "$VERSION" "$RUNNER_TEMP/douni" "$option"
       - name: Sync the signed release to Gitee
         if: '!inputs.verify_only'
         env:
-          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          VERSION: ${{ steps.source.outputs.version }}
+          MODE: ${{ steps.source.outputs.mode }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        run: python3 .github/scripts/mirror_gitee.py "${TAG#v}" "$RUNNER_TEMP/douni" --mirror
+        run: |
+          option=--mirror
+          if [[ "$MODE" == split ]]; then option=--mirror-split; fi
+          python3 .github/scripts/mirror_gitee.py "$VERSION" "$RUNNER_TEMP/douni" "$option"

@@ -1,0 +1,43 @@
+name: Linux 1.1.23 release candidate
+on:
+  push:
+    branches: ['verify-windows-v1123-dual-source']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build, package and verify the Linux x64 candidate
+        run: |
+          set -eu
+          unzip -q 源码.zip -d work
+          cd work/源码/跨平台源码
+          bash ./build.sh linux-x64
+          python3 -B package.py --platform linux-x64 --output "$RUNNER_TEMP/douni-dist"
+          unzip -q "$RUNNER_TEMP/douni-dist/小豆泥_Linux_x64.zip" -d "$RUNNER_TEMP/douni-boot"
+          cd "$RUNNER_TEMP/douni-boot/Douni-linux-x64"
+          test "$(cat douni-release.version)" = '1.1.23'
+          python3 -c 'from pathlib import Path; assert "Naiveeeeeeeeee/deskpetazuki".encode("utf-16le") in Path("Douni.dll").read_bytes()'
+          mkdir -p "$RUNNER_TEMP/douni-linux-report"
+          timeout 90 xvfb-run -a ./Douni --smoke "$RUNNER_TEMP/douni-linux-report"
+          grep PASS "$RUNNER_TEMP/douni-linux-report/desktop.txt"
+          ./Douni --verify "$RUNNER_TEMP/douni-linux-report"
+          grep PASS "$RUNNER_TEMP/douni-linux-report/result.txt"
+          sha256sum "$RUNNER_TEMP/douni-dist/小豆泥_Linux_x64.zip" | cut -d ' ' -f1 > "$RUNNER_TEMP/douni-linux-report/package.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Linux-report
+          path: ${{ runner.temp }}/douni-linux-report/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linux-tested
+          path: ${{ runner.temp }}/douni-dist/小豆泥_Linux_x64.zip
+          retention-days: 7

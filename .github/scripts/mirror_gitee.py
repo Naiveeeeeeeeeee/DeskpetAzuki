@@ -190,23 +190,26 @@ def verify_download(item, digest, size):
     url = urllib.parse.urlsplit(item['browser_download_url'])
     if url.scheme != 'https' or url.netloc != 'gitee.com':
         raise RuntimeError('Gitee 附件地址异常')
-    try:
-        # Use the public asset URL without supplying the publishing token.
-        with urllib.request.urlopen(url.geturl(), timeout=120) as response:
-            host = urllib.parse.urlsplit(response.url).hostname or ''
-            if host == 'github.com' or host.endswith(('.github.com', '.githubusercontent.com')):
-                raise RuntimeError('Gitee 附件重定向到了 GitHub')
-            checksum = hashlib.sha256()
-            count = 0
-            while chunk := response.read(256 * 1024):
-                count += len(chunk)
-                if count > size:
-                    break
-                checksum.update(chunk)
-            if count != size or checksum.hexdigest() != digest:
-                raise RuntimeError(f'{item["name"]} 的匿名下载与原包不一致')
-    except urllib.error.HTTPError as error:
-        raise RuntimeError(f'{item["name"]} 的匿名下载失败（HTTP {error.code}）') from None
+    with tempfile.TemporaryDirectory(prefix='douni-download-') as folder:
+        package = Path(folder) / 'asset'
+        # Retry a fresh unauthenticated request when the public CDN resets a connection.
+        result = subprocess.run(
+            ['curl', '--fail', '--silent', '--show-error', '--location', '--max-redirs', '5',
+             '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '10',
+             '--max-time', '60', '--retry', '3', '--retry-all-errors', '--retry-max-time', '95',
+             '--max-filesize', str(size), '--output', str(package), '--write-out', '%{url_effective}',
+             url.geturl()],
+            capture_output=True, text=True, timeout=165,
+        )
+        if result.returncode:
+            raise RuntimeError(f'{item["name"]} 的匿名下载失败（curl {result.returncode}）')
+        host = urllib.parse.urlsplit(result.stdout).hostname or ''
+        if host == 'github.com' or host.endswith(('.github.com', '.githubusercontent.com')):
+            raise RuntimeError('Gitee 附件重定向到了 GitHub')
+        with package.open('rb') as downloaded:
+            valid = package.stat().st_size == size and hashlib.file_digest(downloaded, 'sha256').hexdigest() == digest
+        if not valid:
+            raise RuntimeError(f'{item["name"]} 的匿名下载与原包不一致')
 
 
 def verify_github_release(tag, files):
@@ -232,18 +235,23 @@ def verify_github_release(tag, files):
             raise RuntimeError(f'GitHub {tag} 的正式附件 {name} 尚未完整上传或校验值不符')
 
 
-def verify_release(api, tag, files, body):
+def verified_release_record(api, tag, body):
     release = api.request('/releases/tags/' + tag)
     if release['tag_name'] != tag or release.get('prerelease') or release.get('draft'):
         raise RuntimeError(f'Gitee {tag} 尚未正式发布')
     if (release.get('body') or '').splitlines() != body.splitlines():
         raise RuntimeError(f'Gitee {tag} 的发行签名不一致')
+    return release
+
+
+def verify_release(api, tag, files, body):
+    release = verified_release_record(api, tag, body)
     assets = {item['name']: item for item in release.get('assets', [])}
     for name, data in files.items():
         if name not in assets:
             raise RuntimeError(f'Gitee 发行版缺少 {name}')
         verify_download(assets[name], hashlib.sha256(data).hexdigest(), len(data))
-        print('匿名下载验证通过', name)
+        print('匿名下载验证通过', name, flush=True)
 
 
 def publish(api, version, files, manifest, commit):
@@ -252,17 +260,19 @@ def publish(api, version, files, manifest, commit):
     files = dict(files, **{MANIFEST: manifest})
     release = next((row for row in api.pages('/releases') if row['tag_name'] == tag), None)
     if release and not release.get('prerelease'):
-        verify_release(Gitee(), tag, files, body)
-        # Re-running a public release also checks write access without changing its content.
-        path = f'/releases/{release["id"]}'
-        unchanged = dict(tag_name=tag, name=release['name'], body=release['body'], prerelease='false')
+        public = Gitee()
+        published = verified_release_record(public, tag, body)
+        if published['id'] != release['id']:
+            raise RuntimeError(f'Gitee {tag} 的公开发行 ID 不一致')
+        # Re-running a public release checks write access without changing its content.
+        path = f'/releases/{published["id"]}'
+        unchanged = dict(tag_name=tag, name=published['name'], body=published['body'], prerelease='false')
         api.request(path, 'PATCH', unchanged)
-        actual = Gitee().request('/releases/tags/' + tag)
-        if (actual.get('tag_name') != tag or actual.get('name') != release['name']
-                or actual.get('prerelease') or actual.get('draft')
-                or (actual.get('body') or '').splitlines() != body.splitlines()):
-            raise RuntimeError(f'Gitee {tag} 的发布状态未通过回读')
-        print('Gitee 发行版写入权限验证通过', tag)
+        actual = verified_release_record(public, tag, body)
+        if actual['name'] != published['name']:
+            raise RuntimeError(f'Gitee {tag} 的发行版标题与原版不一致')
+        print('Gitee 发行版写入权限验证通过', tag, flush=True)
+        verify_release(public, tag, files, body)
         return
     if release and release.get('body') != STAGING:
         raise RuntimeError('同名预发行版不属于自动发布流程')
@@ -350,7 +360,7 @@ def sync_tag(version, token):
         if not checked or checked.split()[0] != expected:
             raise RuntimeError(f'Gitee 未同步 {tag_ref}')
         if remote:
-            print('Gitee Git 推送权限验证通过，已有标签保持不变', tag_ref)
+            print('Gitee Git 推送权限验证通过，已有标签保持不变', tag_ref, flush=True)
         return commit
 
 

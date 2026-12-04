@@ -1,12 +1,12 @@
 # 小豆泥桌宠
 
-[Windows 1.1.23](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.23-windows) · [Linux 1.1.23](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.23-linux) · [macOS 1.1.23（Apple Silicon）](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.23-macos-download) · [Gitee 备用下载](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases) · [源码](源码.zip)
+[Windows 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-windows) · [Linux 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-linux) · [macOS 1.1.24（Apple Silicon）](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-macos-download) · [Gitee 国内下载](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/tag/v1.1.24) · [源码](源码.zip)
 
-## 小豆泥 1.1.23
+## 小豆泥 1.1.24
 
-新增全年节日氛围，支持点击更换圣诞帽、飘雪和道具积雪。更新器内置 Gitee 备用源，Linux x64 安装包体积已缩小。Windows 和 Linux 旧版可以在应用中检查更新。
+当前版本保留全年节日氛围，支持点击更换圣诞帽、飘雪和道具积雪。1.1.24 内置 Gitee 备用源及其发行签名公钥。GitHub 无法连接时，更新器会从 Gitee 检查和下载对应平台的正式发行，并校验签名和文件。无法连接 GitHub 的旧版用户请从 Gitee 手动安装一次 1.1.24，之后可使用软件更新功能。
 
-Mac 新下载版会在应用里自动查找后续同签名版本。使用原签名的老用户可以继续沿用原更新渠道。
+macOS 下载版会自动查找后续同签名版本。原签名的 macOS 旧版用户可继续使用原渠道，或手动切换至当前下载版。
 
 ## 小豆泥 1.1.20
 

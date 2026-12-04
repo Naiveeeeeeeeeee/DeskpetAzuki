@@ -5,32 +5,43 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '三端完整版本，例如 v1.1.20'
+        description: '正式版本，例如 v1.1.20'
         required: true
-        default: v1.1.20
+      verify_only:
+        description: '只验证已经公开的 Gitee 安装包'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: public-gitee-mirror
-  cancel-in-progress: false
+  queue: max
 jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !contains(github.event.release.tag_name, '-'))
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Download original release
+      - name: Download the published GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/douni" --pattern 'Douni-*.zip' --pattern 'Douni-update.txt'
-      - name: Verify publisher signatures and publish anonymous downloads
+          [[ "$TAG" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease             | jq -e '(.isDraft or .isPrerelease) | not' > /dev/null
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/douni"             --pattern 'Douni-*.zip' --pattern 'Douni-update.txt'
+      - name: Verify the Gitee downloads anonymously
+        if: inputs.verify_only
+        env:
+          TAG: ${{ inputs.tag }}
+        run: python3 .github/scripts/mirror_gitee.py "${TAG#v}" "$RUNNER_TEMP/douni" --verify-mirror
+      - name: Sync the signed release to Gitee
+        if: '!inputs.verify_only'
         env:
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-        run: python3 .github/scripts/mirror_gitee.py "$TAG" "$RUNNER_TEMP/douni"
+        run: python3 .github/scripts/mirror_gitee.py "${TAG#v}" "$RUNNER_TEMP/douni" --mirror

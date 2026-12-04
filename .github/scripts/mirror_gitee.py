@@ -209,6 +209,29 @@ def verify_download(item, digest, size):
         raise RuntimeError(f'{item["name"]} 的匿名下载失败（HTTP {error.code}）') from None
 
 
+def verify_github_release(tag, files):
+    url = f'https://api.github.com/repos/{GITHUB_REPO}/releases/tags/{tag}'
+    request = urllib.request.Request(url, headers={
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'DeskpetAzuki-Gitee-Mirror',
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            release = json.load(response)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f'GitHub 未能确认 {tag} 已公开发布（HTTP {error.code}）') from None
+    if (release.get('tag_name') != tag or release.get('draft') is not False
+            or release.get('prerelease') is not False or not release.get('published_at')):
+        raise RuntimeError(f'GitHub {tag} 尚未正式发布')
+    assets = {asset['name']: asset for asset in release.get('assets', [])}
+    for name, data in files.items():
+        asset = assets.get(name, {})
+        digest = 'sha256:' + hashlib.sha256(data).hexdigest()
+        if (asset.get('state') != 'uploaded' or asset.get('size') != len(data)
+                or asset.get('digest') != digest):
+            raise RuntimeError(f'GitHub {tag} 的正式附件 {name} 尚未完整上传或校验值不符')
+
+
 def verify_release(api, tag, files, body):
     release = api.request('/releases/tags/' + tag)
     if release['tag_name'] != tag or release.get('prerelease') or release.get('draft'):
@@ -330,8 +353,12 @@ def main():
     number(args.version)
     mirror = args.mirror or (args.version.startswith('v') and not args.verify_mirror)
     files, manifest = load_files(args.directory, version, mirror or args.verify_mirror)
+    tag = 'v' + version
+    if args.verify_mirror or mirror:
+        release_files = dict(files, **{MANIFEST: manifest})
+        verify_github_release(tag, release_files)
     if args.verify_mirror:
-        verify_release(Gitee(), 'v' + version, dict(files, **{MANIFEST: manifest}), manifest.decode())
+        verify_release(Gitee(), tag, release_files, manifest.decode())
     elif mirror:
         token = os.environ.get('GITEE_TOKEN')
         if not token:

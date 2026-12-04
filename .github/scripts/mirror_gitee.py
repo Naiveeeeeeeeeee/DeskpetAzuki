@@ -13,7 +13,6 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
 import zipfile
 
 REPO = 'Naiveeeeeeeeee/deskpetazuki'
@@ -125,6 +124,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class UploadInterrupted(RuntimeError):
+    pass
+
+
 class Gitee:
     def __init__(self, token=None):
         self.base = 'https://gitee.com/api/v5/repos/' + REPO
@@ -132,33 +135,57 @@ class Gitee:
         self.opener = urllib.request.build_opener(NoRedirect)
 
     def request(self, path, method='GET', fields=None, file=None):
+        if file:
+            return self.upload(path, file)
         body = None
         headers = {}
         if self.token:
             headers['Authorization'] = 'Bearer ' + self.token
-        if file:
-            name, data = file
-            boundary = uuid.uuid4().hex
-            headers['Content-Type'] = f'multipart/form-data; boundary={boundary}'
-            part = f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
-            body = (part + 'Content-Type: application/octet-stream\r\n\r\n').encode()
-            body += data + f'\r\n--{boundary}--\r\n'.encode()
-        elif fields is not None:
+        if fields is not None:
             body = urllib.parse.urlencode(fields).encode()
             headers['Content-Type'] = 'application/x-www-form-urlencoded'
         try:
             req = urllib.request.Request(self.base + path, data=body, headers=headers, method=method)
-            with self.opener.open(req, timeout=180) as response:
+            with self.opener.open(req, timeout=60) as response:
                 raw = response.read()
         except urllib.error.HTTPError as error:
-            message = error.read(4096).decode(errors='replace')
-            if method == 'POST' and file and re.search(
-                r'容量不足|总容量|空间不足|容量上限|附件容量|quota exceeded|storage limit|storage quota',
-                message, re.I,
-            ):
-                raise OverflowError('Gitee 附件总容量不足') from None
             raise RuntimeError(f'Gitee {method} {path} 失败（HTTP {error.code}）') from None
         return json.loads(raw) if raw.strip() else None
+
+    def upload(self, path, file):
+        name, data = file
+        if not self.token or not re.fullmatch(r'[A-Za-z0-9._~+/=-]+', self.token):
+            raise RuntimeError('Gitee 发行任务缺少有效的写入凭据')
+        # Curl streams the multipart payload and keeps the token out of command arguments.
+        with tempfile.TemporaryDirectory(prefix='douni-upload-') as folder:
+            package = Path(folder) / name
+            response = Path(folder) / 'response'
+            package.write_bytes(data)
+            config = f'header = "Authorization: Bearer {self.token}"\n'
+            try:
+                result = subprocess.run(
+                    ['curl', '--config', '-', '--http1.1', '--proto', '=https',
+                     '--connect-timeout', '12', '--max-time', '150', '--speed-time', '35',
+                     '--speed-limit', '4096', '--silent', '--show-error', '-H', 'Expect:',
+                     '--form', f'file=@{package};type=application/octet-stream',
+                     '--output', str(response), '--write-out', '%{http_code}', self.base + path],
+                    input=config, text=True, capture_output=True, timeout=160,
+                )
+            except subprocess.TimeoutExpired:
+                raise UploadInterrupted(f'{name} 上传超时') from None
+            if result.returncode:
+                raise UploadInterrupted(f'{name} 上传断开（curl {result.returncode}）')
+            code = int(result.stdout.strip())
+            raw = response.read_bytes()
+            if 200 <= code < 300:
+                return json.loads(raw) if raw.strip() else None
+            message = raw[:4096].decode(errors='replace')
+            if re.search(r'容量不足|总容量|空间不足|容量上限|附件容量|quota exceeded|storage limit|storage quota',
+                         message, re.I):
+                raise OverflowError('Gitee 附件总容量不足')
+            if code in {408, 425, 429, 500, 502, 503, 504}:
+                raise UploadInterrupted(f'{name} 上传暂时不可用（HTTP {code}）')
+            raise RuntimeError(f'Gitee 上传 {name} 失败（HTTP {code}）')
 
     def pages(self, path):
         for page in range(1, 1001):
@@ -325,12 +352,22 @@ def publish(api, version, files, manifest, commit):
 
     for name, data in files.items():
         if name not in current:
+            interruptions = 0
+            print('正在上传 Gitee 附件', name, flush=True)
             while True:
                 try:
                     api.request(attachments, 'POST', file=(name, data))
                     break
                 except OverflowError:
                     prune()
+                except UploadInterrupted as error:
+                    if any(row['name'] == name for row in api.pages(attachments)):
+                        break
+                    if interruptions >= 3:
+                        raise
+                    interruptions += 1
+                    print(str(error), f'，从该附件重试 {interruptions}/3', flush=True)
+                    time.sleep(interruptions * 4)
         item = next((row for row in api.pages(attachments) if row['name'] == name), None)
         if item is None or item['size'] != len(data):
             raise RuntimeError(f'Gitee {tag} 的附件 {name} 大小不匹配')

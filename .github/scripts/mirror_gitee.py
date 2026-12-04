@@ -137,4 +137,5 @@ if __name__ == "__main__":
     if token := os.environ.get("GITEE_TOKEN"):
         mirror(version_tag, packages, token)
     else:
-        sys.exit("安装包签名验证通过。发布还需要仓库 Actions secret GITEE_TOKEN。")
+        print("::error::三个发行包均已验签。请在 GitHub 仓库设置中添加 Actions secret GITEE_TOKEN，然后重新运行。")
+        sys.exit(1)

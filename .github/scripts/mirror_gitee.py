@@ -15,7 +15,6 @@ from pathlib import Path
 
 API = "https://gitee.com/api/v5"
 PROJECT = "DeskpetAzuki"
-MARKER = "小豆泥桌宠官方备用下载 · github.com/Naiveeeeeeeeeee/DeskpetAzuki"
 FILES = {"Windows": "Douni-windows-x64.zip", "Mac": "Douni-macos-arm64.zip", "Linux": "Douni-linux-x64.zip"}
 MANIFEST = "Douni-update.txt"
 KEY = Path(__file__).with_name("douni-release-public.pem")
@@ -90,8 +89,7 @@ def mirror(tag, files, token):
     except urllib.error.HTTPError as exc:
         if exc.code != 404:
             raise
-        repo = request("/user/repos", token=token, method="POST",
-                       fields={"name": PROJECT, "private": "false", "auto_init": "true", "description": MARKER})
+        raise SystemExit(f"请在 Gitee 账号 {owner} 下创建并公开 {PROJECT}，然后重新运行。") from None
     if repo.get("private") is not False or repo["owner"]["login"].casefold() != owner.casefold():
         raise RuntimeError("同名仓库的归属或公开状态不符")
     path = "/repos/" + "/".join(urllib.parse.quote(s, safe="") for s in repo["full_name"].split("/"))

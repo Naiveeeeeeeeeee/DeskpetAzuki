@@ -253,6 +253,16 @@ def publish(api, version, files, manifest, commit):
     release = next((row for row in api.pages('/releases') if row['tag_name'] == tag), None)
     if release and not release.get('prerelease'):
         verify_release(Gitee(), tag, files, body)
+        # Re-running a public release also checks write access without changing its content.
+        path = f'/releases/{release["id"]}'
+        unchanged = dict(tag_name=tag, name=release['name'], body=release['body'], prerelease='false')
+        api.request(path, 'PATCH', unchanged)
+        actual = Gitee().request('/releases/tags/' + tag)
+        if (actual.get('tag_name') != tag or actual.get('name') != release['name']
+                or actual.get('prerelease') or actual.get('draft')
+                or (actual.get('body') or '').splitlines() != body.splitlines()):
+            raise RuntimeError(f'Gitee {tag} 的发布状态未通过回读')
+        print('Gitee 发行版写入权限验证通过', tag)
         return
     if release and release.get('body') != STAGING:
         raise RuntimeError('同名预发行版不属于自动发布流程')
@@ -325,18 +335,22 @@ def sync_tag(version, token):
         remote = git('ls-remote', '--refs', gitee, tag_ref)
         if remote and remote.split()[0] != expected:
             raise RuntimeError(f'Gitee 的 {tag_ref} 指向其他提交')
-        if not remote:
-            git('fetch', '--no-tags', github, f'{tag_ref}:{tag_ref}')
-            if git('rev-parse', tag_ref) != expected:
-                raise RuntimeError(f'同步期间 GitHub 的 {tag_ref} 发生变化')
-            askpass = Path(folder) / 'askpass'
-            askpass.write_text('#!/bin/sh\ncase "$1" in\n *Username*) printf "%s\\n" "$GITEE_USER";;\n *) printf "%s\\n" "$GITEE_TOKEN";;\nesac\n')
-            askpass.chmod(0o700)
-            environment = dict(os.environ, GIT_ASKPASS=str(askpass), GIT_TERMINAL_PROMPT='0',
-                               GITEE_USER=REPO.split('/')[0], GITEE_TOKEN=token, LC_ALL='C')
-            git('-c', 'http.followRedirects=false', 'push', gitee, f'{tag_ref}:{tag_ref}', env=environment)
-            if git('ls-remote', '--refs', gitee, tag_ref).split()[0] != expected:
-                raise RuntimeError(f'Gitee 未同步 {tag_ref}')
+        fetch_depth = ('--depth=1',) if remote else ()
+        git('fetch', '--no-tags', *fetch_depth, github, f'{tag_ref}:{tag_ref}')
+        if git('rev-parse', tag_ref) != expected:
+            raise RuntimeError(f'同步期间 GitHub 的 {tag_ref} 发生变化')
+        askpass = Path(folder) / 'askpass'
+        askpass.write_text('#!/bin/sh\ncase "$1" in\n *Username*) printf "%s\\n" "$GITEE_USER";;\n *) printf "%s\\n" "$GITEE_TOKEN";;\nesac\n')
+        askpass.chmod(0o700)
+        environment = dict(os.environ, GIT_ASKPASS=str(askpass), GIT_TERMINAL_PROMPT='0',
+                           GITEE_USER=REPO.split('/')[0], GITEE_TOKEN=token, LC_ALL='C')
+        push_mode = ('--dry-run',) if remote else ()
+        git('-c', 'http.followRedirects=false', 'push', *push_mode, gitee, f'{tag_ref}:{tag_ref}', env=environment)
+        checked = git('ls-remote', '--refs', gitee, tag_ref)
+        if not checked or checked.split()[0] != expected:
+            raise RuntimeError(f'Gitee 未同步 {tag_ref}')
+        if remote:
+            print('Gitee Git 推送权限验证通过，已有标签保持不变', tag_ref)
         return commit
 
 

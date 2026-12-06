@@ -1,5 +1,7 @@
 # 小豆泥桌宠
 
+已安装小豆泥的 Mac 用户，请通过应用内「检查更新」沿原渠道升级。请勿用另一渠道的安装包覆盖，否则 macOS 可能要求重新授权输入监控。
+
 [Windows 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-windows) · [Linux 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-linux) · [macOS 1.1.24（Apple Silicon）](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-macos-download) · [Gitee 国内下载](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/tag/v1.1.24) · [源码](源码.zip)
 
 ## [macOS 原签名版 1.1.26](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.26-macos)
@@ -8,14 +10,14 @@
 
 ## 小豆泥 1.1.24
 
-当前版本保留全年节日氛围，支持点击更换圣诞帽、飘雪和道具积雪。1.1.24 内置 Gitee 备用源及其发行签名公钥。GitHub 无法连接时，更新器会从 Gitee 检查和下载对应平台的正式发行，并校验签名和文件。无法连接 GitHub 的旧版用户请从 Gitee 手动安装一次 1.1.24，之后可使用软件更新功能。
+当前版本保留全年节日氛围，支持点击更换圣诞帽、飘雪和道具积雪。1.1.24 内置 Gitee 备用源及其发行签名公钥。GitHub 无法连接时，更新器会从 Gitee 检查和下载对应平台的正式发行，并校验签名和文件。
 
-macOS 下载版会自动查找后续同签名版本。原签名的 macOS 旧版用户可继续使用原渠道，或手动切换至当前下载版。
+macOS 下载版会自动查找后续同签名版本。原签名版继续接收原签名更新。
 
 ## 小豆泥 1.1.20
 
 - 修复 Windows 右键打开菜单时的头像解码异常。小屏幕放大时保持比例。Windows 正式 ZIP 已在 Windows 上解压，重复打开菜单、子菜单及设置并验证输入。
-- 三端新增「从本地更新」。将对应平台 ZIP 和本次发行的 Douni-update.txt 放在同一目录，选择 ZIP 即可验证签名并更新。旧版本首次升级仍可手动解压替换。
+- 三端新增「从本地更新」。将对应平台 ZIP 和本次发行的 Douni-update.txt 放在同一目录，选择 ZIP 即可验证签名并更新。Mac 用户请保留原安装位置和签名渠道。
 - 增加可配置的 Gitee 备用仓库。只有填入已同步小豆泥签名发行包的仓库后才会启用。当前未预设公共 Gitee 地址。请仅使用发布者提供的仓库。
 - 使用 1.1.18 的 Windows 用户如果右键无响应，可在任务管理器结束小豆泥，解压替换原 EXE 后重新打开，设置保留。
 
@@ -42,7 +44,7 @@ Linux 用户请先退出旧版，完整解压，在解压后的 Douni-linux-x64 
 | macOS Apple Silicon | Douni-macos-arm64.zip | 跨平台源码，.NET 8 / Avalonia / SkiaSharp。在 Apple Silicon Mac 中运行 跨平台源码/build.sh osx-arm64。 |
 | Linux x64 | Douni-linux-x64.zip | 跨平台源码，.NET 8 / Avalonia / SkiaSharp。在 Linux 中运行 跨平台源码/build.sh linux-x64。 |
 
-Mac 的全局键鼠联动需要在系统设置中为小豆泥授权「输入监控」。Linux 需要 X11 才能使用全局键鼠联动。更多说明见源码压缩包内的跨平台 README。
+Mac 首次启用键盘跟随需要「输入监控」。已有有效授权会继续使用。Linux 需要 X11 才能使用全局键鼠联动。更多说明见源码压缩包内的跨平台 README。
 
 ## 第三方素材与依赖
 

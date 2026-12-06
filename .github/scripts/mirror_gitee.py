@@ -62,7 +62,7 @@ def sign(version, files, download=False):
 
 def records(body, version):
     lines = (body or '').splitlines()
-    if len(lines) != 4 or lines[0] not in (MARK, DOWNLOAD_MARK):
+    if not lines or lines[0] not in (MARK, DOWNLOAD_MARK) or (len(lines)!=4 and not (len(lines)==2 and lines[0]==MARK and lines[1].split()[2:3]==["Mac"])):
         return {}
     download = lines[0] == DOWNLOAD_MARK
     key = DOWNLOAD_PUBLIC if download else PUBLIC
@@ -377,9 +377,9 @@ def publish(api, version, files, manifest, commit):
     print('已发布', 'https://gitee.com/' + REPO + '/releases/tag/' + tag)
 
 
-def sync_tag(version, token, split=False):
+def sync_tag(version, token, split=False, legacy_mac=False):
     tag_ref = 'refs/tags/v' + version
-    source_ref = tag_ref + (GITHUB_SUFFIXES['Mac'] if split else '')
+    source_ref = tag_ref + ('-macos' if legacy_mac else GITHUB_SUFFIXES['Mac'] if split else '')
     github = 'https://github.com/' + GITHUB_REPO + '.git'
     gitee = 'https://gitee.com/' + REPO + '.git'
     with tempfile.TemporaryDirectory(prefix='douni-mirror-') as folder:

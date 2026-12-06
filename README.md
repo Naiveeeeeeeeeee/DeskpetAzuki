@@ -2,6 +2,10 @@
 
 [Windows 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-windows) · [Linux 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-linux) · [macOS 1.1.24（Apple Silicon）](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-macos-download) · [Gitee 国内下载](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/tag/v1.1.24) · [源码](源码.zip)
 
+## [macOS 原签名版 1.1.26](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.26-macos)
+
+修复全屏视频显示控制栏时桌宠重新出现的问题。退出全屏约一秒后恢复显示。保留飘雪动画改进，增加停帧恢复。此包供原签名渠道更新，独立下载渠道继续使用上方链接。
+
 ## 小豆泥 1.1.24
 
 当前版本保留全年节日氛围，支持点击更换圣诞帽、飘雪和道具积雪。1.1.24 内置 Gitee 备用源及其发行签名公钥。GitHub 无法连接时，更新器会从 Gitee 检查和下载对应平台的正式发行，并校验签名和文件。无法连接 GitHub 的旧版用户请从 Gitee 手动安装一次 1.1.24，之后可使用软件更新功能。

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -165,11 +166,11 @@ class Gitee:
             try:
                 result = subprocess.run(
                     ['curl', '--config', '-', '--http1.1', '--proto', '=https',
-                     '--connect-timeout', '12', '--max-time', '150', '--speed-time', '35',
-                     '--speed-limit', '4096', '--silent', '--show-error', '-H', 'Expect:',
+                     '--connect-timeout', '12', '--max-time', '600', '--speed-time', '150',
+                     '--speed-limit', '512', '--silent', '--show-error', '-H', 'Expect:',
                      '--form', f'file=@{package};type=application/octet-stream',
                      '--output', str(response), '--write-out', '%{http_code}', self.base + path],
-                    input=config, text=True, capture_output=True, timeout=160,
+                    input=config, text=True, capture_output=True, timeout=615,
                 )
             except subprocess.TimeoutExpired:
                 raise UploadInterrupted(f'{name} 上传超时') from None

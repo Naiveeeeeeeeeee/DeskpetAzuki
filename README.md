@@ -1,12 +1,12 @@
 # 小豆泥桌宠
 
-已安装小豆泥的 Mac 用户，请通过应用内「检查更新」沿原渠道升级。请勿用另一渠道的安装包覆盖，否则 macOS 可能要求重新授权输入监控。
+[Windows、Linux、Mac 原签名版 1.1.28](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.28) · [源码](源码.zip)
 
-[Windows 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-windows) · [Linux 1.1.24](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-linux) · [macOS 1.1.24（Apple Silicon）](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.24-macos-download) · [Gitee 国内下载](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/tag/v1.1.24) · [源码](源码.zip)
+修正原版黑猫换班时圣诞帽悬空，加强键盘、鼠标和饮料的积雪。Windows 和 Linux 已从 1.1.24 原位升级并重启。
 
-## [macOS 原签名版 1.1.26](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.26-macos)
+本次 Mac 包仅供原签名渠道。已安装用户请用应用内「检查更新」，保持原渠道。独立下载版继续使用 [1.1.27](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.27-macos-download)。
 
-修复全屏视频显示控制栏时桌宠重新出现的问题。退出全屏约一秒后恢复显示。保留飘雪动画改进，增加停帧恢复。此包供原签名渠道更新，独立下载渠道继续使用上方链接。
+复现本次 Mac 发行时，在源码副本根目录执行 `git apply 自动更新/mac-1.1.28.patch`。Windows 和 Linux 直接构建。
 
 ## 小豆泥 1.1.24
 

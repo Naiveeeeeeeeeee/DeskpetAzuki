@@ -1,5 +1,11 @@
 # 小豆泥桌宠
 
+[Windows、Linux、Mac 原签名版 1.1.29](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.29)
+
+双击猫咪直接展开具体动作。点一次即播放，Esc 或点击空白处收起。右键菜单支持点外部关闭。
+macOS 改为约 60 FPS 节奏和 Skia 直接绘制。修顺扫键盘等动作的肩背接合。
+Mac 安装包适用于原签名渠道。独立下载渠道请沿用同签名发行。
+
 [Windows、Linux、Mac 原签名版 1.1.28](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.28) · [源码](源码.zip)
 
 修正原版黑猫换班时圣诞帽悬空，加强键盘、鼠标和饮料的积雪。Windows 和 Linux 已从 1.1.24 原位升级并重启。

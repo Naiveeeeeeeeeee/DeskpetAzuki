@@ -1,5 +1,11 @@
 # 小豆泥桌宠
 
+[小豆泥 1.1.30](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.30)
+
+修复播放 Nobeko 互动等动作时，动画轮廓计算异常导致的闪退。
+点选新动作时，当前动作加快收尾再播放新选择。连续点选以最后一次为准，暂停键鼠同步时仍能手动播放。
+macOS 安装包沿用原签名。独立下载渠道请使用同渠道版本。
+
 [Windows、Linux、Mac 原签名版 1.1.29](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.29)
 
 双击猫咪直接展开具体动作。点一次即播放，Esc 或点击空白处收起。右键菜单支持点外部关闭。

@@ -251,10 +251,14 @@ def verify_download(item, digest, size):
 
 def verify_github_release(tag, files):
     url = f'https://api.github.com/repos/{GITHUB_REPO}/releases/tags/{tag}'
-    request = urllib.request.Request(url, headers={
+    headers = {
         'Accept': 'application/vnd.github+json',
         'User-Agent': 'DeskpetAzuki-Gitee-Mirror',
-    })
+    }
+    token = os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             release = json.load(response)

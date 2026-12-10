@@ -170,11 +170,11 @@ class Gitee:
             try:
                 result = subprocess.run(
                     ['curl', '--config', '-', '--http1.1', '--proto', '=https',
-                     '--connect-timeout', '12', '--max-time', '600', '--speed-time', '150',
+                     '--connect-timeout', '12', '--max-time', '1200', '--speed-time', '150',
                      '--speed-limit', '512', '--silent', '--show-error', '-H', 'Expect:',
                      '--form', f'file=@{package};type=application/octet-stream',
                      '--output', str(response), '--write-out', '%{http_code}', self.base + path],
-                    input=config, text=True, capture_output=True, timeout=615,
+                    input=config, text=True, capture_output=True, timeout=1215,
                 )
             except subprocess.TimeoutExpired:
                 raise UploadInterrupted(f'{name} 上传超时') from None

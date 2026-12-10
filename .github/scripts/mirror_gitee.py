@@ -238,10 +238,10 @@ def verify_download(item, digest, size):
         result = subprocess.run(
             ['curl', '--fail', '--silent', '--show-error', '--location', '--max-redirs', '5',
              '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '10',
-             '--max-time', '60', '--retry', '3', '--retry-all-errors', '--retry-max-time', '95',
+             '--max-time', '300', '--retry', '3', '--retry-all-errors', '--retry-max-time', '330',
              '--max-filesize', str(size), '--output', str(package), '--write-out', '%{url_effective}',
              url.geturl()],
-            capture_output=True, text=True, timeout=165,
+            capture_output=True, text=True, timeout=645,
         )
         if result.returncode:
             raise RuntimeError(f'{item["name"]} 的匿名下载失败（curl {result.returncode}）')

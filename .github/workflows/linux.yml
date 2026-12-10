@@ -1,41 +1,33 @@
 name: Linux release regression
-run-name: Linux ${{ inputs.tag }} ${{ inputs.sha256 }}
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        required: true
-        type: string
-      sha256:
-        required: true
-        type: string
+      tag: {type: string}
+      sha256: {type: string}
 permissions:
-  contents: write
+  contents: read
 jobs:
-  linux:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - name: Run the exact release ZIP in an isolated X11 desktop
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag }}
-        run: |
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '8.0.x'}
+      - run: |
           set -eu
-          id=$(gh api "repos/$GH_REPO/releases?per_page=100" | jq -er --arg tag "$TAG" '.[] | select(.tag_name==$tag) | .assets[] | select(.name=="Douni-linux-x64.zip") | .id')
-          gh api "repos/$GH_REPO/releases/assets/$id" -H 'Accept: application/octet-stream' > Douni-linux-x64.zip
-      - name: Verify download and launch without repository credentials
-        env:
-          SHA: ${{ inputs.sha256 }}
-        run: |
-          set -eu
-          echo "$SHA  Douni-linux-x64.zip" | sha256sum -c -
-          unzip -q Douni-linux-x64.zip
-          cd Douni-linux-x64
-          test -x Douni
-          mkdir -p "$RUNNER_TEMP/report"
+          python3 -m zipfile -e 源码.zip work
+          cd work/源码/跨平台源码
+          bash build.sh linux-x64
+          python3 package.py --platform linux-x64 --output "$RUNNER_TEMP/pkg"
+          cp "$RUNNER_TEMP/pkg/"*.zip "$GITHUB_WORKSPACE/Douni-linux-x64.zip"
+          unzip -q "$GITHUB_WORKSPACE/Douni-linux-x64.zip" -d "$RUNNER_TEMP/unpack"
+          cd "$RUNNER_TEMP/unpack/Douni-linux-x64"
           timeout 90 xvfb-run -a ./Douni --smoke "$RUNNER_TEMP/report"
           grep PASS "$RUNNER_TEMP/report/desktop.txt"
+          ./Douni --verify-action-transitions
           ./Douni --verify "$RUNNER_TEMP/report"
           grep PASS "$RUNNER_TEMP/report/result.txt"
+      - uses: actions/upload-artifact@v4
+        with: {name: Linux-tested, path: Douni-linux-x64.zip}

@@ -1,8 +1,10 @@
 # 小豆泥桌宠
 
-## 小豆泥 1.1.31
+## 小豆泥 1.1.32
 
-[Windows](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-windows) · [Linux](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-linux) · [Mac M 系列独立下载版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-macos-download)
+[Windows](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-windows) · [Linux](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-linux) · [Mac M 系列独立下载版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+长动作名分两行显示，给图标单独留位。
 
 双击小豆泥打开重新排版的日常动作菜单，按类别区分图标和颜色。Windows 减少重复绘制和动画期间的资源分配。
 

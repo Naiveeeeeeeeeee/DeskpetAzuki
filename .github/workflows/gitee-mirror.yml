@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft==false and .prerelease==false and (.tag_name|test("^v[0-9]+[.][0-9]+[.][0-9]+$")) and ([.assets[].name]|index("Douni-update.txt")))][0].tag_name // empty')
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.draft==false and .prerelease==false and (.tag_name|test("^v[0-9]+[.][0-9]+[.][0-9]+(-macos-download)?$")) and ([.assets[].name]|index("Douni-update.txt")))][0].tag_name // empty')
             [[ -n "$TAG" ]] || exit 1
           fi
           if [[ "$TAG" == *-macos-download ]]; then MODE=split; TAG=${TAG%-macos-download}; fi

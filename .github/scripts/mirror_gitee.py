@@ -161,6 +161,7 @@ class Gitee:
         name, data = file
         if not self.token or not re.fullmatch(r'[A-Za-z0-9._~+/=-]+', self.token):
             raise RuntimeError('Gitee 发行任务缺少有效的写入凭据')
+        limit = getattr(self, "upload_seconds", 1200)
         # Curl streams the multipart payload and keeps the token out of command arguments.
         with tempfile.TemporaryDirectory(prefix='douni-upload-') as folder:
             package = Path(folder) / name
@@ -170,11 +171,11 @@ class Gitee:
             try:
                 result = subprocess.run(
                     ['curl', '--config', '-', '--http1.1', '--proto', '=https',
-                     '--connect-timeout', '12', '--max-time', '1200', '--speed-time', '150',
+                     '--connect-timeout', '12', '--max-time', str(limit), '--speed-time', '150',
                      '--speed-limit', '512', '--silent', '--show-error', '-H', 'Expect:',
                      '--form', f'file=@{package};type=application/octet-stream',
                      '--output', str(response), '--write-out', '%{http_code}', self.base + path],
-                    input=config, text=True, capture_output=True, timeout=1215,
+                    input=config, text=True, capture_output=True, timeout=limit+15,
                 )
             except subprocess.TimeoutExpired:
                 raise UploadInterrupted(f'{name} 上传超时') from None
@@ -365,6 +366,8 @@ def publish(api, version, files, manifest, commit):
     # Give every platform a turn before retrying slow cross-border uploads.
     pending = dict(files)
     for attempt in range(4):
+        # After every platform has had a turn, allow slower transfers to finish.
+        api.upload_seconds = 1200 if attempt == 0 else 2100
         for name, data in list(pending.items()):
             try:
                 def lookup():

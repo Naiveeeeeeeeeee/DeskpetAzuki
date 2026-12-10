@@ -125,6 +125,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+class QuotaBlocked(RuntimeError):
+    pass
+
+
 class UploadInterrupted(RuntimeError):
     pass
 
@@ -313,6 +317,9 @@ def publish(api, version, files, manifest, commit):
         published = verified_release_record(public, tag, body)
         if published['id'] != release['id']:
             raise RuntimeError(f'Gitee {tag} 的公开发行 ID 不一致')
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            verify_release(public, tag, files, body)
+            return
         # Re-running a public release checks write access without changing its content.
         path = f'/releases/{published["id"]}'
         unchanged = dict(tag_name=tag, name=published['name'], body=published['body'], prerelease='false')
@@ -332,7 +339,7 @@ def publish(api, version, files, manifest, commit):
         nonlocal total
         batch = next(old, None)
         if batch is None:
-            raise RuntimeError('Gitee 额度不足，没有可清理的旧安装包，已保留上一完整版本')
+            raise QuotaBlocked('Gitee 额度不足，没有可清理的旧安装包，已保留上一完整版本')
         path, items = batch
         for item in items:
             try:
@@ -355,28 +362,37 @@ def publish(api, version, files, manifest, commit):
     while total + missing > LIMIT:
         prune()
 
-    for name, data in files.items():
-        if name not in current:
-            interruptions = 0
-            print('正在上传 Gitee 附件', name, flush=True)
-            while True:
-                try:
-                    api.request(attachments, 'POST', file=(name, data))
-                    break
-                except OverflowError:
-                    prune()
-                except UploadInterrupted as error:
-                    if any(row['name'] == name for row in api.pages(attachments)):
-                        break
-                    if interruptions >= 3:
-                        raise
-                    interruptions += 1
-                    print(str(error), f'，从该附件重试 {interruptions}/3', flush=True)
-                    time.sleep(interruptions * 4)
-        item = next((row for row in api.pages(attachments) if row['name'] == name), None)
-        if item is None or item['size'] != len(data):
-            raise RuntimeError(f'Gitee {tag} 的附件 {name} 大小不匹配')
-        verify_download(item, hashlib.sha256(data).hexdigest(), len(data))
+    # Give every platform a turn before retrying slow cross-border uploads.
+    pending = dict(files)
+    for attempt in range(4):
+        for name, data in list(pending.items()):
+            try:
+                def lookup():
+                    return next((v for v in api.pages(attachments) if v['name'] == name), None)
+                item = lookup()
+                while item is None:
+                    print('正在上传 Gitee 附件', name, flush=True)
+                    try:
+                        api.request(attachments, 'POST', file=(name, data))
+                        item = lookup()
+                        if item is None:
+                            raise UploadInterrupted('等待附件可见')
+                    except OverflowError:
+                        prune()
+                if item['size'] != len(data):
+                    raise RuntimeError('同名附件大小不匹配，保留并等待核查')
+                verify_download(item, hashlib.sha256(data).hexdigest(), len(data))
+                del pending[name]
+            except QuotaBlocked:
+                raise
+            except (RuntimeError, OSError, urllib.error.URLError) as exc:
+                print(name, '第', attempt+1, '轮未通过', type(exc).__name__, flush=True)
+        if not pending:
+            break
+        if attempt < 3:
+            time.sleep(15 * (attempt+1))
+    if pending:
+        raise RuntimeError('保留预发行，等待续传或核查 ' + ', '.join(pending))
     api.request(path, 'PATCH', dict(tag_name=tag, body=body, prerelease='false', name='小豆泥 ' + tag))
     verify_release(Gitee(), tag, files, body)
     print('已发布', 'https://gitee.com/' + REPO + '/releases/tag/' + tag)

@@ -1,5 +1,7 @@
 name: Publish public Gitee download mirror
 on:
+  schedule:
+    - cron: '37 3 * * *'
   release:
     types: [published]
   workflow_dispatch:
@@ -23,9 +25,9 @@ concurrency:
   queue: max
 jobs:
   publish:
-    if: (github.event_name == 'workflow_dispatch' && inputs.source != 'legacy-mac') || (github.event_name == 'release' && !github.event.release.prerelease && (!contains(github.event.release.tag_name, '-') || endsWith(github.event.release.tag_name, '-macos-download')))
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.source != 'legacy-mac') || (github.event_name == 'release' && !github.event.release.prerelease && (!contains(github.event.release.tag_name, '-') || endsWith(github.event.release.tag_name, '-macos-download')))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,6 +41,10 @@ jobs:
           MODE: ${{ inputs.source || 'unified' }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft==false and .prerelease==false and (.tag_name|test("^v[0-9]+[.][0-9]+[.][0-9]+$")) and ([.assets[].name]|index("Douni-update.txt")))][0].tag_name // empty')
+            [[ -n "$TAG" ]] || exit 1
+          fi
           if [[ "$TAG" == *-macos-download ]]; then MODE=split; TAG=${TAG%-macos-download}; fi
           [[ "$TAG" =~ ^v[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$ ]]
           validate() {

@@ -1,5 +1,18 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.31
+
+[Windows](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-windows) · [Linux](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-linux) · [Mac M 系列独立下载版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.31-macos-download)
+
+双击小豆泥打开重新排版的日常动作菜单，按类别区分图标和颜色。Windows 减少重复绘制和动画期间的资源分配。
+
+在设置的鼠标选项里选择「数位板与画笔」，沿用系统光标跟随，无需另装驱动插件或新增授权。需要数位笔能移动系统光标，不读取压感。
+
+右键或托盘菜单查看今日输入估算。只在本机保存日期和计数，按可打印按键统计，中文选词、粘贴和删改会与最终字数有差异。
+
+Mac 本次发布独立下载版。已安装原签名版的用户请保留当前安装，通过应用内检查更新等待同签名版本。
+
+
 [小豆泥 1.1.30](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.30)
 
 修复播放 Nobeko 互动等动作时，动画轮廓计算异常导致的闪退。

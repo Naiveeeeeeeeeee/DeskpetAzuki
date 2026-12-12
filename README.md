@@ -1,5 +1,11 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.36
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.36) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+双击豆泥可选「歪头疑惑」「怀疑地瞥一眼」「心动爱心眼」。Nobeko 的拍照、摸头与其他来访动作沿用细化后的脸、手掌和跪坐轮廓。
+
 ## 小豆泥 1.1.35
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.35) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

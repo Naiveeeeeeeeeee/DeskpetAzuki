@@ -1,5 +1,11 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.35
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.35) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+双击小豆泥，所有适用动作直接排在它四周。点选即播放，按 Esc 收起面板。macOS 在显示器就绪后启动渲染，从菜单栏手动显示小豆泥可以覆盖本次全屏隐藏。已安装的 Mac 用户请沿用原签名渠道。
+
 ## 小豆泥 1.1.32
 
 [Windows](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-windows) · [Linux](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-linux) · [Mac M 系列独立下载版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

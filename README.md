@@ -1,5 +1,16 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.37
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.37) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+开启「节日氛围」后，12 月 1 日至 25 日戴红色双耳圣诞帽，带白绒边和两颗会晃动的毛球。12 月 26 日起换成灰粉色波纹针织帽，戴到次年 2 月底。
+抚摸戴帽豆泥的左耳或右耳，对应的帽尖与毛球会随耳朵弯下，移开时回弹。保留帽檐和毛球的点击互动。
+
+双击原色、黑色或橘白豆泥，可选择「举爪欢呼」「闭眼飞吻」「歪头蹦蹦」。三种花色各有 90 个可选动作。
+
+Mac M 系列为原签名渠道。已安装用户请通过原渠道更新。
+
 ## 小豆泥 1.1.36
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.36) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

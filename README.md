@@ -1,5 +1,19 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.41
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.41) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+双击小豆泥，左上角点「离家闲逛」。98 个动作分成日常、表情、饲主与伙伴、玩具四区，字号随屏幕调整，一屏展开。
+
+小豆泥会沿窗沿来回走，也会扒着侧边上下挪。把鼠标停在前面的窗沿上，它选方向时会优先朝那边走。有合适的落脚点时，它会蹲下、起跳，前爪先着地，偶尔还会跳到第三扇窗。
+
+出门时会先收爪起身，走路时前腕弯曲、后腿收蹬，抬爪能看到肉垫。开始打字后，它会沿窗边转弯，跑回键盘再坐下。已经起跳时会先落稳，途中漏掉的敲键动作不补播。
+
+「豆泥寿司师傅」系头巾、穿围裙端寿司。「罗森小店员」穿蓝白条纹制服，拿起小喇叭招呼客人。「小画家豆泥」戴贝雷帽，用蜡笔画猫。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.1.40
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.40) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

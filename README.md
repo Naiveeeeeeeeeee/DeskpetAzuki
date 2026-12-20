@@ -1,5 +1,19 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.39
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.39) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+双击小豆泥，所有动作自动适应屏幕。左上角和右键菜单都能直接选「离家闲逛」。三种豆泥各有 98 个入口。
+
+停下打字后，小豆泥会去窗口上沿或侧边趴一会儿，偶尔探头、轻跳、挪步、拨球或扑蝴蝶。鼠标靠近时伸爪，继续打字时回到键盘。Linux 自动找窗需要 X11。
+
+新增「不爽翻白眼」、回转寿司、罗森抓娃娃、小画家豆泥，以及和饲主玩逗猫棒、扑蝴蝶、抛弹力球。调整了饮品、耳机与冬帽、三猫合舞的遮挡。
+
+开启「节日氛围」可随机遇到圣诞树、礼盒、跨年钟和烟花。按公历、农历和清明节气切换节日装饰。
+
+Mac 用户请沿用安装时的签名渠道。
+
 ## 小豆泥 1.1.37
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.37) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

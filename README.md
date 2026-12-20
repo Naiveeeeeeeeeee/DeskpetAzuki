@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.1.40
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.40) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+小豆泥出门时身子更圆，四只爪子更厚实，趴窗时抬高了脑袋。
+
+开始打字后，它会先从窗边松爪、转身，再一步步跑回键盘。路越远就跑得越久，连续按键也不会加速或重跑。途中略过的敲键动作不补播，到家再跟着新按键打字。
+
+双击展开全部动作，左上角或右键都可以选「离家闲逛」。
+
+Mac 用户请沿用安装时的签名渠道。
+
 ## 小豆泥 1.1.39
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.39) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

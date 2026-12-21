@@ -1,5 +1,21 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.0
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.0) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+双击小豆泥，在「表情」里试试「斜眼装忙」「困到点头」「仰头装傻」「吃惊缩瞳」和「探头追视」。这五种表情也会随机出现。三种毛色各有 103 个动作入口，仍然一屏展开。
+
+离家闲逛时，小豆泥贴着窗边交替伸爪、蹬腿，爬下去时保持头朝上。沿窗走和跳往另一扇窗时，眼睛会跟着动作看。
+
+举铁时先站稳、握杆，再抬起和放下。打字打断动作时先卸力松爪，修正了杠铃穿过脸和前臂的问题。
+
+寿司师傅用筷子摆盘、端出寿司、鞠躬招呼。小画家用蜡笔一笔笔画猫，退开端详后举爪展示。罗森小店员按下抓娃娃机按钮，举起奖品，用喇叭招呼客人。
+
+重新调整 Nobeko 的肩、颈、腰和四肢，增加追视、眨眼、拍照瞄准和贴脸时的表情变化。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.1.41
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.41) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

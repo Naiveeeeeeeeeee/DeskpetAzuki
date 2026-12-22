@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.3
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.3) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+小豆泥出门时，胸背和后胯更圆润了。慢走和爬窗改成交叉换爪，一只前爪和另一侧的后爪配合移动。爬上、倒退爬下时，落脚和蹬腿都更清楚。
+
+Mac 调整了画面更新节奏。三端在后台查看窗口位置，爬窗时不用停下来等窗口信息。
+
+翻白眼先往上看，再缩成小瞳孔斜瞥。怀疑、困倦、吓一跳、装傻、委屈和星星眼等表情也重新调整了眼睑、瞳孔和高光。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.2
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.2) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

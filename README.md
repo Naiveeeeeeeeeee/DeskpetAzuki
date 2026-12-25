@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.4
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.4) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+小豆泥走路和爬窗时，尾巴根部随蹬腿翘起，圆圆的后胯一路收向前胸。抬后爪时，腿会收在身子底下。
+
+转头时，后脑、脸颊和下巴的弧线跟着方向变化，远处那只眼睛略微收窄。跑起来会侧着脸看路，眼睛先瞟过去，头再跟上。爬窗时抬头找落爪的位置，倒着下窗时低头往下看。耳朵会随脚步回弹，戴帽子时两个绒球也会动。
+
+偶尔从下巴底下探出一点粉色舌尖，缩回去后脸上不留嘴线。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.3
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.3) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

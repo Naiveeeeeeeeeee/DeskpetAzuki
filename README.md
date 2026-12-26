@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.5
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.5) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+寿司师傅端盘、罗森店员按按钮、小画家低头画画时，两只后脚都跟着身体落在围裙下方。坐着翻白眼时，前爪收到中间，后脚从两边露出来。捧脸、合舞、趴在饲主背上和躺下时也重新安排了四只爪子的位置。
+
+爬窗、沿边走和跳上窗台时，后胯更饱满，肩背的弧线更柔和。抬脚、弯腕和蹬窗时，爪尖保留圆钝的轮廓。
+
+三端的动作测试加入了后脚遮挡、爪腕厚度和脚掌落点检查。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.4
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.4) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

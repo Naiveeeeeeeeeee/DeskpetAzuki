@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.8
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.8) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+36 个节日主题，每个节日两套装扮、两种桌边特效，自动随机搭配。春节有元宝红绳和醒狮帽，端午有粽叶头巾和龙舟龙角，圣诞增加驯鹿铃铛与雪花水晶球。
+
+新增腊八、小年、除夕、龙抬头、冬至、教师节、520、国际猫日、平安夜、复活节、母亲节、父亲节、世界地球日、愚人节、感恩节、世界读书日、世界海洋日。
+
+右键豆泥，打开「节日试穿」。可随时换一套，或选「跟随日期」恢复自动显示。设置里可以关闭节日氛围，单独调整节日微动的开关、幅度和速度。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.7
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.7) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

@@ -1,5 +1,15 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.6
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.6) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+爬窗、沿边走和倒着下窗时，豆泥会随换爪挪动肩胸和腰胯。拍小球、扑蝴蝶时，后脚先撑住，胸口跟着探出去，前爪弯着收回来。
+
+调整了转头时的后脑、脸颊和眼位。两只眼睛和鼻梁花色随头一起转，远眼自然收窄。抬头、回看和低头时，耳朵和视线也会跟着动。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.5
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.5) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

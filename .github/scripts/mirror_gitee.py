@@ -1,6 +1,7 @@
 """Publish signed DeskpetAzuki releases to Gitee and reclaim old release storage."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import base64
 import binascii
 import hashlib
@@ -161,7 +162,7 @@ class Gitee:
         name, data = file
         if not self.token or not re.fullmatch(r'[A-Za-z0-9._~+/=-]+', self.token):
             raise RuntimeError('Gitee 发行任务缺少有效的写入凭据')
-        limit = getattr(self, "upload_seconds", 1200)
+        limit = getattr(self, "upload_seconds", 1200) if len(data) >= 8 * 1024 * 1024 else 420
         # Curl streams the multipart payload and keeps the token out of command arguments.
         with tempfile.TemporaryDirectory(prefix='douni-upload-') as folder:
             package = Path(folder) / name
@@ -345,7 +346,7 @@ def publish(api, version, files, manifest, commit):
         for item in items:
             try:
                 verify_download(item, item['signed_digest'], item['size'])
-            except (RuntimeError, urllib.error.URLError, TimeoutError) as error:
+            except (RuntimeError, urllib.error.URLError, TimeoutError, subprocess.TimeoutExpired) as error:
                 print('保留未能验证的旧包', item['name'], str(error))
                 continue
             api.request(f'{path}/{item["id"]}', 'DELETE')
@@ -363,37 +364,67 @@ def publish(api, version, files, manifest, commit):
     while total + missing > LIMIT:
         prune()
 
-    # Give every platform a turn before retrying slow cross-border uploads.
+    # Slow links can take over 20 minutes per release ZIP. Upload independent
+    # files together. Only the coordinator can reclaim storage or promote.
+    def transfer(name, data):
+        def lookup():
+            return next((v for v in api.pages(attachments) if v['name'] == name), None)
+
+        item = lookup()
+        if item is None:
+            print('正在上传 Gitee 附件', name, flush=True)
+            api.request(attachments, 'POST', file=(name, data))
+            item = lookup()
+            if item is None:
+                raise UploadInterrupted('等待附件可见')
+        if item['size'] != len(data):
+            raise RuntimeError('同名附件大小不匹配，保留并等待核查')
+        verify_download(item, hashlib.sha256(data).hexdigest(), len(data))
+
     pending = dict(files)
-    for attempt in range(4):
-        # After every platform has had a turn, allow slower transfers to finish.
-        api.upload_seconds = 1200 if attempt == 0 else 2100
-        for name, data in list(pending.items()):
-            try:
-                def lookup():
-                    return next((v for v in api.pages(attachments) if v['name'] == name), None)
-                item = lookup()
-                while item is None:
-                    print('正在上传 Gitee 附件', name, flush=True)
-                    try:
-                        api.request(attachments, 'POST', file=(name, data))
-                        item = lookup()
-                        if item is None:
-                            raise UploadInterrupted('等待附件可见')
-                    except OverflowError:
+    # Fit both attempts and verification within the 180 minute job limit.
+    # Small files go first so even the slowest runner can resume with both
+    # large archives in flight. Recheck existing uploads before every POST.
+    for attempt, seconds in enumerate((3600, 4200), 1):
+        api.upload_seconds = seconds
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = {}
+            # Two uploads may report the same storage limit. Retry both
+            # after the first reclamation before discarding another release.
+            generation = 0
+            for name in sorted(pending, key=lambda key: len(pending[key])):
+                if len(pending[name]) >= 8 * 1024 * 1024:
+                    jobs[pool.submit(transfer, name, pending[name])] = (name, generation)
+                    continue
+                try:
+                    while True:
+                        try:
+                            transfer(name, pending[name])
+                            break
+                        except OverflowError:
+                            prune()
+                    del pending[name]
+                except QuotaBlocked:
+                    raise
+                except (RuntimeError, OSError, urllib.error.URLError, subprocess.TimeoutExpired) as exc:
+                    print(name, '第', attempt, '轮未通过', type(exc).__name__, flush=True)
+            while jobs:
+                job = next(as_completed(jobs))
+                name, started = jobs.pop(job)
+                try:
+                    job.result()
+                    del pending[name]
+                except OverflowError:
+                    if started == generation:
                         prune()
-                if item['size'] != len(data):
-                    raise RuntimeError('同名附件大小不匹配，保留并等待核查')
-                verify_download(item, hashlib.sha256(data).hexdigest(), len(data))
-                del pending[name]
-            except QuotaBlocked:
-                raise
-            except (RuntimeError, OSError, urllib.error.URLError) as exc:
-                print(name, '第', attempt+1, '轮未通过', type(exc).__name__, flush=True)
+                        generation += 1
+                    jobs[pool.submit(transfer, name, pending[name])] = (name, generation)
+                except (RuntimeError, OSError, urllib.error.URLError, subprocess.TimeoutExpired) as exc:
+                    print(name, '第', attempt, '轮未通过', type(exc).__name__, flush=True)
         if not pending:
             break
-        if attempt < 3:
-            time.sleep(15 * (attempt+1))
+        if attempt == 1:
+            time.sleep(15)
     if pending:
         raise RuntimeError('保留预发行，等待续传或核查 ' + ', '.join(pending))
     api.request(path, 'PATCH', dict(tag_name=tag, body=body, prerelease='false', name='小豆泥 ' + tag))

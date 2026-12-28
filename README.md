@@ -1,5 +1,15 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.10
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.10) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+前腿重新从胸侧连到爪尖，恢复坐姿、踩奶和键盘跳舞的肩宽。吓一跳时身体抬起，双爪向胸前收，抬爪和放下时不再突然翻腕。普通打字、走跑和爬窗沿用原有的上肢动作。
+
+地上坐时后脚收在腿下。桌下探头沿普通和分体键盘的边缘露出爪尖，胸饰跟着身体出现。三色合舞统一了身体、腿脚和衣饰，修复换班和跑步机过渡中的多余后脚。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.9
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.9) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

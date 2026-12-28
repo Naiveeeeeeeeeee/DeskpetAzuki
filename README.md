@@ -1,5 +1,15 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.9
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.9) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+重排慢走、快跑、爬窗和跑步机的四爪落点。慢走分四拍，小跑时左前爪和右后爪一组，右前爪和左后爪一组。肩、髋随重心起伏，转过窗角时也接着迈步。
+
+沿窗走到一半，豆泥偶尔会停下竖耳回头，压低身子再往前蹿。趴在窗边时还会探头嗅一嗅、盯着萤火虫伸爪扑。打字时仍沿路跑回键盘。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.8
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.8) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

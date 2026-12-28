@@ -1,5 +1,15 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.7
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.7) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+小画家坐稳再动笔，一只前爪撑在身前，另一只随画笔换方向。低头看画、抬头展示时，重心留在两条后腿之间。
+
+地上坐、翻白眼、刷手机、寿司师傅、罗森店员等动作统一调整了坐姿。修复了分体键盘下踩奶、键盘跳舞、踢杯子和躺靠时后脚被遮住的问题。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.6
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.6) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

@@ -1,5 +1,15 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.12
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.12) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+轻碰爪子时，只收回碰到的那只爪子，肩膀保持原来的轮廓。握着鼠标时也能单独回应，不会因为摸爪子就立刻松开鼠标。
+
+修复收爪时手腕反折、下巴轮廓穿过手腕、手肘从键盘边缘露出的问题。三种花色同步调整。
+
+Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
+
 ## 小豆泥 1.2.11
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.11) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

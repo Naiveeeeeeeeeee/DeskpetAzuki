@@ -1,5 +1,17 @@
 # 小豆泥桌宠
 
+## 小豆泥 1.2.20
+
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.20) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+
+三种花色加入 28 个手绘日常，默认笔触 80%。双击豆泥就能选动作。
+
+- 飞扑抱腿从蹲下蓄力开始。两只后脚跟着髋部收起，落地时脚尖转回地面。
+- 翻肚伸懒腰缩短前臂，肚子改成连续圆弧，胸腹和爪子错开节拍。
+- 软垫蜷睡时脸颊随胸背起伏，呼气时慢慢落回爪子。选零食抬高腹线，露出交替抬起的爪子。
+
+本次包含 Windows、Linux x64 和 Apple Silicon Mac 原签名版。Mac 独立下载渠道请沿用原有安装，不要跨渠道覆盖。
+
 ## 小豆泥 1.2.15
 
 [Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.15) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)

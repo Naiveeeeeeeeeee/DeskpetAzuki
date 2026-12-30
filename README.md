@@ -2,7 +2,17 @@
 
 ## 小豆泥 1.2.20
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.20) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+| 平台 | 国内下载 | GitHub 下载 |
+| --- | --- | --- |
+| Mac（M 系列） | [下载 ZIP](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/download/v1.2.20/Douni-macos-arm64.zip) | [下载 ZIP](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/download/v1.2.20/Douni-macos-arm64.zip) |
+| Windows x64 | [下载 ZIP](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/download/v1.2.20/Douni-windows-x64.zip) | [下载 ZIP](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/download/v1.2.20/Douni-windows-x64.zip) |
+| Linux x64 | [下载 ZIP](https://gitee.com/Naiveeeeeeeeee/deskpetazuki/releases/download/v1.2.20/Douni-linux-x64.zip) | [下载 ZIP](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/download/v1.2.20/Douni-linux-x64.zip) |
+
+**Mac 首次安装**　解压后把「小豆泥.app」拖入「应用程序」，从那里打开。此版本未经过 Apple 公证。若系统提示无法验证开发者，请先核对下载来源，再按 [Apple 的说明](https://support.apple.com/zh-cn/102445) 确认。键鼠跟随需要允许「输入监控」。
+
+**Mac 自动更新**　默认自动下载同签名的新版本。正常退出时安装，也可在菜单里点「重启并更新」。已安装旧独立签名版的用户请保留原安装，勿跨渠道覆盖。
+
+[查看本次发布](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.20)
 
 三种花色加入 28 个手绘日常，默认笔触 80%。双击豆泥就能选动作。
 
@@ -10,11 +20,12 @@
 - 翻肚伸懒腰缩短前臂，肚子改成连续圆弧，胸腹和爪子错开节拍。
 - 软垫蜷睡时脸颊随胸背起伏，呼气时慢慢落回爪子。选零食抬高腹线，露出交替抬起的爪子。
 
-本次包含 Windows、Linux x64 和 Apple Silicon Mac 原签名版。Mac 独立下载渠道请沿用原有安装，不要跨渠道覆盖。
+<details>
+<summary>历史版本</summary>
 
 ## 小豆泥 1.2.15
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.15) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.15)
 
 恢复 1.2.10 碰爪时先收起、向外翻腕、松开后翻回的动作。爪背和指尖一起转动，肩膀贴着躯干保持圆滑。摸哪只爪子就收哪只，握着鼠标时也一样。
 
@@ -24,7 +35,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.14
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.14) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.14)
 
 修正收爪时肩膀和前臂之间的折角。握鼠时，右肩从静止到收紧沿同一条圆弧过渡，爪子内侧的描边在下巴后收口。
 
@@ -34,7 +45,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.13
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.13) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.13)
 
 恢复碰爪时原来的收爪幅度和速度。爪子向上收回 16 个绘图单位，肩线保持原位，手腕不再反向扭转。左右爪独立响应，握鼠标时也可触碰。
 
@@ -44,7 +55,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.12
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.12) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.12)
 
 轻碰爪子时，只收回碰到的那只爪子，肩膀保持原来的轮廓。握着鼠标时也能单独回应，不会因为摸爪子就立刻松开鼠标。
 
@@ -54,7 +65,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.11
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.11) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.11)
 
 摸左边，左爪回应，右爪留在键盘上。摸右边时反过来。抬爪、收爪时，前腿仍从肩侧接到爪尖，三种花色同步修正。
 
@@ -64,7 +75,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.10
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.10) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.10)
 
 前腿重新从胸侧连到爪尖，恢复坐姿、踩奶和键盘跳舞的肩宽。吓一跳时身体抬起，双爪向胸前收，抬爪和放下时不再突然翻腕。普通打字、走跑和爬窗沿用原有的上肢动作。
 
@@ -74,7 +85,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.9
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.9) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.9)
 
 重排慢走、快跑、爬窗和跑步机的四爪落点。慢走分四拍，小跑时左前爪和右后爪一组，右前爪和左后爪一组。肩、髋随重心起伏，转过窗角时也接着迈步。
 
@@ -84,7 +95,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.8
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.8) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.8)
 
 36 个节日主题，每个节日两套装扮、两种桌边特效，自动随机搭配。春节有元宝红绳和醒狮帽，端午有粽叶头巾和龙舟龙角，圣诞增加驯鹿铃铛与雪花水晶球。
 
@@ -96,7 +107,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.7
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.7) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.7)
 
 小画家坐稳再动笔，一只前爪撑在身前，另一只随画笔换方向。低头看画、抬头展示时，重心留在两条后腿之间。
 
@@ -106,7 +117,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.6
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.6) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.6)
 
 爬窗、沿边走和倒着下窗时，豆泥会随换爪挪动肩胸和腰胯。拍小球、扑蝴蝶时，后脚先撑住，胸口跟着探出去，前爪弯着收回来。
 
@@ -116,7 +127,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.5
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.5) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.5)
 
 寿司师傅端盘、罗森店员按按钮、小画家低头画画时，两只后脚都跟着身体落在围裙下方。坐着翻白眼时，前爪收到中间，后脚从两边露出来。捧脸、合舞、趴在饲主背上和躺下时也重新安排了四只爪子的位置。
 
@@ -128,7 +139,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.4
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.4) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.4)
 
 小豆泥走路和爬窗时，尾巴根部随蹬腿翘起，圆圆的后胯一路收向前胸。抬后爪时，腿会收在身子底下。
 
@@ -140,7 +151,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.3
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.3) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.3)
 
 小豆泥出门时，胸背和后胯更圆润了。慢走和爬窗改成交叉换爪，一只前爪和另一侧的后爪配合移动。爬上、倒退爬下时，落脚和蹬腿都更清楚。
 
@@ -152,7 +163,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.2
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.2) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.2)
 
 重画了小豆泥出门后的身形。肩背到后胯连成圆润的弧线，收腿时腰腹保留厚度，伸爪时重心跟着移动。三种毛色同步更新。
 
@@ -162,7 +173,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.2.0
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.0) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.2.0)
 
 双击小豆泥，在「表情」里试试「斜眼装忙」「困到点头」「仰头装傻」「吃惊缩瞳」和「探头追视」。这五种表情也会随机出现。三种毛色各有 103 个动作入口，仍然一屏展开。
 
@@ -178,7 +189,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.1.41
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.41) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.41)
 
 双击小豆泥，左上角点「离家闲逛」。98 个动作分成日常、表情、饲主与伙伴、玩具四区，字号随屏幕调整，一屏展开。
 
@@ -192,7 +203,7 @@ Linux 自动找窗使用 X11。Mac 请沿用安装时的签名渠道。
 
 ## 小豆泥 1.1.40
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.40) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.40)
 
 小豆泥出门时身子更圆，四只爪子更厚实，趴窗时抬高了脑袋。
 
@@ -204,7 +215,7 @@ Mac 用户请沿用安装时的签名渠道。
 
 ## 小豆泥 1.1.39
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.39) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.39)
 
 双击小豆泥，所有动作自动适应屏幕。左上角和右键菜单都能直接选「离家闲逛」。三种豆泥各有 98 个入口。
 
@@ -218,7 +229,7 @@ Mac 用户请沿用安装时的签名渠道。
 
 ## 小豆泥 1.1.37
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.37) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.37)
 
 开启「节日氛围」后，12 月 1 日至 25 日戴红色双耳圣诞帽，带白绒边和两颗会晃动的毛球。12 月 26 日起换成灰粉色波纹针织帽，戴到次年 2 月底。
 抚摸戴帽豆泥的左耳或右耳，对应的帽尖与毛球会随耳朵弯下，移开时回弹。保留帽檐和毛球的点击互动。
@@ -229,13 +240,13 @@ Mac M 系列为原签名渠道。已安装用户请通过原渠道更新。
 
 ## 小豆泥 1.1.36
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.36) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.36)
 
 双击豆泥可选「歪头疑惑」「怀疑地瞥一眼」「心动爱心眼」。Nobeko 的拍照、摸头与其他来访动作沿用细化后的脸、手掌和跪坐轮廓。
 
 ## 小豆泥 1.1.35
 
-[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.35) · [Mac 独立下载渠道](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.32-macos-download)
+[Windows、Linux、Mac 原签名版](https://github.com/Naiveeeeeeeeeee/DeskpetAzuki/releases/tag/v1.1.35)
 
 双击小豆泥，所有适用动作直接排在它四周。点选即播放，按 Esc 收起面板。macOS 在显示器就绪后启动渲染，从菜单栏手动显示小豆泥可以覆盖本次全屏隐藏。已安装的 Mac 用户请沿用原签名渠道。
 
@@ -302,6 +313,8 @@ macOS 下载版会自动查找后续同签名版本。原签名版继续接收�
 Linux 用户请先退出旧版，完整解压，在解压后的 Douni-linux-x64 目录执行 `sh install-user.sh`，再从应用菜单打开。程序会安装到个人可写目录，无需管理员权限。请将个人文件放在程序目录之外。全局键鼠跟随需要 X11。
 
 小豆泥是一个会跟随键鼠、自动做日常动作的桌面猫。支持四种猫、换班、全屏自动隐藏和 11 款饮品。单击杯子补满，双击更换饮品。喝饮品时液位逐渐下降。
+
+</details>
 
 ## 使用与构建
 | 平台 | 发行包 | 源码与构建 |

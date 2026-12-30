@@ -150,12 +150,21 @@ class Gitee:
         if fields is not None:
             body = urllib.parse.urlencode(fields).encode()
             headers['Content-Type'] = 'application/x-www-form-urlencoded'
-        try:
-            req = urllib.request.Request(self.base + path, data=body, headers=headers, method=method)
-            with self.opener.open(req, timeout=60) as response:
-                raw = response.read()
-        except urllib.error.HTTPError as error:
-            raise RuntimeError(f'Gitee {method} {path} 失败（HTTP {error.code}）') from None
+        req = urllib.request.Request(self.base + path, data=body, headers=headers, method=method)
+        # A temporary gateway failure while listing one old release should
+        # not restart the inventory. Never replay a write automatically.
+        delays = (2, 5, 12, 25, 45)
+        for attempt in range(len(delays) + 1):
+            try:
+                with self.opener.open(req, timeout=60) as response:
+                    raw = response.read()
+                break
+            except urllib.error.HTTPError as error:
+                if method != 'GET' or error.code not in (502, 503, 504) or attempt == len(delays):
+                    raise RuntimeError(f'Gitee {method} {path} 失败（HTTP {error.code}）') from None
+                error.close()
+                print(f'Gitee 查询遇到 HTTP {error.code}，{delays[attempt]} 秒后重试', flush=True)
+                time.sleep(delays[attempt])
         return json.loads(raw) if raw.strip() else None
 
     def upload(self, path, file):
